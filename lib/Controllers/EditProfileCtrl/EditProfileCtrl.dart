@@ -1,0 +1,102 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+
+class EditProfileCtrl extends GetxController {
+  final TextEditingController nameCtrl = TextEditingController();
+  final TextEditingController emailCtrl = TextEditingController();
+  // final TextEditingController passwordCtrl = TextEditingController();
+  final TextEditingController numbrCtrl = TextEditingController();
+
+  final firestore = FirebaseFirestore.instance;
+
+  RxBool isLoading = false.obs;
+
+  final String uid;
+
+  EditProfileCtrl({required this.uid});
+
+  @override
+  void onInit() {
+    super.onInit();
+    loadProfile();
+  }
+
+  Future<void> loadProfile() async {
+    try {
+      isLoading.value = true;
+
+      final doc = await firestore.collection('users').doc(uid).get();
+
+      if (doc.exists) {
+        final data = doc.data()!;
+
+        nameCtrl.text = data['name'] ?? '';
+        emailCtrl.text = data['email'] ?? '';
+        // passwordCtrl.text = data['password'] ?? '';
+        numbrCtrl.text = data['phone number'] ?? '';
+      }
+    } catch (e) {
+      Get.snackbar(
+        'Error',
+        'Profile load nahi ho saki',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  }
+
+  Future<void> updateProfile() async {
+    
+    if (nameCtrl.text.trim().isEmpty ||
+        emailCtrl.text.trim().isEmpty ||
+        numbrCtrl.text.trim().isEmpty) {
+      Get.snackbar(
+        'Required',
+        'Please tamam fields fill karein',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    try {
+      
+      isLoading.value = true;
+
+      await firestore.collection('users').doc(uid).update({
+        'name': nameCtrl.text.trim(),
+        'email': emailCtrl.text.trim(),
+        'phone number': numbrCtrl.text.trim(),
+      });
+      Get.back();
+      Get.snackbar(
+        'Success',
+        'Profile successfully updated',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+
+    
+    } catch (e) {
+      print("UPDATE ERROR: $e");
+      Get.snackbar(
+        'Error',
+        'Profile update nahi ho saki',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      
+      isLoading.value = false;
+    }
+  }
+
+  @override
+  void onClose() {
+    nameCtrl.dispose();
+    emailCtrl.dispose();
+    
+    numbrCtrl.dispose();
+
+    super.onClose();
+  }
+}
