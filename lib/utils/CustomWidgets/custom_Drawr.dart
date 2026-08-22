@@ -63,6 +63,7 @@ class CustomDrawr extends StatelessWidget {
 
               final String name = data['name'] ?? '';
               final String email = data['email'] ?? '';
+              final String image = data ['profileImage'] ?? '';
 
               return UserAccountsDrawerHeader(
                 decoration: BoxDecoration(
@@ -80,12 +81,12 @@ class CustomDrawr extends StatelessWidget {
 
                 currentAccountPicture: CircleAvatar(
                   backgroundColor: Colors.white,
-
-                  child: Icon(
+                  backgroundImage: image.isNotEmpty? NetworkImage(image) : null,
+                  child: image.isEmpty?Icon(
                     Icons.person,
                     size: 40,
                     color: AppColors.primary,
-                  ),
+                  ):null,
                 ),
               );
             },

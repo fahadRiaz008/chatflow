@@ -31,29 +31,37 @@ class EditProfileScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     // Profile Picture
-                    Container(
-                      height: 100,
-                      width: 100,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: const Color(0xFFDDF7F1),
-                        border: Border.all(
-                          color: const Color(0xFF0D9488),
-                          width: 3,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.person,
-                        size: 55,
-                        color: Color(0xFF0D9488),
-                      ),
-                    ),
+                    Obx(
+              () => Container(
+                height: 100,
+                width: 100,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: const Color(0xFFDDF7F1),
+                  border: Border.all(color: const Color(0xFF0D9488), width: 3),
+                ),
+                child: CircleAvatar(
+                  radius: 47,
+                  backgroundColor: const Color(0xFFDDF7F1),
+                  backgroundImage: controller.profileImage.value.isNotEmpty
+                      ? NetworkImage(controller.profileImage.value)
+                      : null,
+                  child: controller.profileImage.value.isEmpty
+                      ? const Icon(
+                          Icons.person,
+                          size: 55,
+                          color: Color(0xFF0D9488),
+                        )
+                      : null,
+                ),
+              ),
+            ),
 
                     const SizedBox(height: 10),
 
                     TextButton(
                       onPressed: () {
-                        // Image picker yahan add kar sakte ho
+                        controller.changeProfileImage();
                       },
                       child: const Text(
                         'Change Profile Picture',

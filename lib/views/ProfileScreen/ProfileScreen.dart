@@ -30,89 +30,6 @@ class ProfileScreen extends StatelessWidget {
       ),
       drawer: CustomDrawr(),
 
-      // drawer: Drawer(
-      //   elevation: 16.0,
-      //   backgroundColor: Colors.white,
-      //   child: ListView(
-      //     padding: EdgeInsets.zero,
-      //     children: [
-      //       UserAccountsDrawerHeader(
-      //         decoration: BoxDecoration(color: AppColors.primary),
-
-      //         accountName: Text(
-      //           "Fahad Riaz",
-      //           style: TextStyle(fontWeight: FontWeight.bold),
-      //         ),
-
-      //         accountEmail: Text("fahad@gmail.com"),
-
-      //         currentAccountPicture: CircleAvatar(
-      //           backgroundColor: Colors.white,
-      //           child: Icon(Icons.person, size: 40, color: AppColors.primary),
-      //         ),
-      //       ),
-      //       SizedBox(height: 8),
-
-      //       Card(
-      //         elevation: 2.0,
-      //         child: ListTile(
-      //           leading: Icon(Icons.home),
-      //           title: Text('Home'),
-      //           onTap: () {
-      //             // Handle Home navigation
-      //             Navigator.pop(context);
-      //           },
-      //         ),
-      //       ),
-      //       Card(
-      //         elevation: 2.0,
-      //         child: ListTile(
-      //           leading: Icon(Icons.people),
-      //           title: Text('Contacts'),
-      //           onTap: () {
-      //             // Handle Contacts navigation
-      //             Navigator.pop(context);
-      //           },
-      //         ),
-      //       ),
-      //       Card(
-      //         elevation: 2.0,
-      //         child: ListTile(
-      //           leading: Icon(Icons.person),
-      //           title: Text('Profile'),
-      //           onTap: () {
-      //             // Handle Profile navigation
-      //             Navigator.pop(context);
-      //           },
-      //         ),
-      //       ),
-      //       Card(
-      //         elevation: 2.0,
-      //         child: ListTile(
-      //           leading: Icon(Icons.settings),
-      //           title: Text('Settings'),
-      //           onTap: () {
-      //             // Handle Settings navigation
-      //             Navigator.pop(context);
-      //           },
-      //         ),
-      //       ),
-      //       SizedBox(height: 8),
-      //       Divider(indent: 15, endIndent: 15),
-      //       SizedBox(height: 5),
-      //       Card(
-      //         elevation: 2.0,
-      //         child: ListTile(
-      //           leading: Icon(Icons.logout, color: Colors.red),
-      //           title: Text('Logout', style: TextStyle(color: Colors.red)),
-      //           onTap: () {
-      //             ctrl.logout();
-      //           },
-      //         ),
-      //       ),
-      //     ],
-      //   ),
-      // ),
       body: StreamBuilder(
         stream: firestore
             .collection('users')
@@ -139,6 +56,7 @@ class ProfileScreen extends StatelessWidget {
           final String name = data['name'] ?? '';
           final String email = data['email'] ?? '';
           final String number = data['phone number'] ?? '';
+          final String image = data['profileImage'] ?? '';
 
           return SingleChildScrollView(
             child: Column(
@@ -157,41 +75,28 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       Stack(
                         children: [
-                          InkWell(
-                            onTap: () {
-                              ctrl.uploadimage();
-                            },
-                            child: CircleAvatar(
-                              radius: 55,
-                              backgroundColor: Colors.white,
-                              child: Icon(
-                                Icons.person,
-                                size: 65,
-                                color: AppColors.primary,
-                              ),
-                            ),
+                          CircleAvatar(
+                            radius: 55,
+                            backgroundColor: Colors.white,
+                            backgroundImage: image.isNotEmpty
+                                ? NetworkImage(image)
+                                : null,
+                            child: image.isEmpty
+                                ? Icon(
+                                    Icons.person,
+                                    size: 65,
+                                    color: AppColors.primary,
+                                  )
+                                : null,
                           ),
 
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: CircleAvatar(
-                              radius: 18,
-                              backgroundColor: Colors.white,
-                              child: Icon(
-                                Icons.camera_alt,
-                                size: 18,
-                                color: AppColors.primary,
-                              ),
-                            ),
-                          ),
                         ],
                       ),
 
                       SizedBox(height: 12),
 
                       Text(
-                        "Fahad Riaz",
+                        name,
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 22,
@@ -202,7 +107,7 @@ class ProfileScreen extends StatelessWidget {
                       SizedBox(height: 5),
 
                       Text(
-                        "fahad@gmail.com",
+                        email,
                         style: TextStyle(color: Colors.white70, fontSize: 14),
                       ),
                     ],

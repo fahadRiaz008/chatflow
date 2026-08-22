@@ -18,13 +18,14 @@ class Splashscreen extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              
               Image.asset(
                 'assets/images/logo.png',
                 width: 200,
                 height: 200,
                 filterQuality: FilterQuality.high,
               ),
-              const SizedBox(height: 20),
+               SizedBox(height: 20),
               const CircularProgressIndicator(color: AppColors.secondary),
             ],
           ),

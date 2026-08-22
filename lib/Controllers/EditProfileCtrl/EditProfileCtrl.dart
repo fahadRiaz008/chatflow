@@ -1,6 +1,8 @@
+import 'package:chatflow/utils/Cloudinary_Services/CloudinaryServices.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:image_picker/image_picker.dart';
 
 class EditProfileCtrl extends GetxController {
   final TextEditingController nameCtrl = TextEditingController();
@@ -11,6 +13,9 @@ class EditProfileCtrl extends GetxController {
   final firestore = FirebaseFirestore.instance;
 
   RxBool isLoading = false.obs;
+  RxString profileImage = "".obs;
+  String? imagePath;
+   String? imageUrl ;
 
   final String uid;
 
@@ -35,11 +40,57 @@ class EditProfileCtrl extends GetxController {
         emailCtrl.text = data['email'] ?? '';
         // passwordCtrl.text = data['password'] ?? '';
         numbrCtrl.text = data['phone number'] ?? '';
+        profileImage.value = data['profileImage'] ?? '';
       }
     } catch (e) {
       Get.snackbar(
         'Error',
         'Profile load nahi ho saki',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+    } finally {
+      isLoading.value = false;
+    }
+  } 
+
+  Future changeProfileImage() async {
+    try {
+    ImagePicker picker =ImagePicker();
+
+    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+
+    if (pickedFile == null) {
+      return;
+    }
+
+    imagePath = pickedFile.path;
+    isLoading.value = true;
+
+     imageUrl = await Cloudinaryservices().uploadImage(imagePath!);
+
+    if (imageUrl == null || imageUrl!.isEmpty) {
+      Get.snackbar(
+        'Error',
+        'Image upload nahi ho saki',
+        snackPosition: SnackPosition.BOTTOM,
+      );
+      return;
+    }
+
+    await firestore.collection('users').doc(uid).update({
+      'profileImage': imageUrl
+    });
+      profileImage.value = imageUrl!;
+
+    Get.snackbar(
+      'Success',
+      'Profile picture updated',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+    } catch (e){
+      Get.snackbar(
+        'Error',
+        'Profile picture update nahi ho saki',
         snackPosition: SnackPosition.BOTTOM,
       );
     } finally {
@@ -68,6 +119,8 @@ class EditProfileCtrl extends GetxController {
         'name': nameCtrl.text.trim(),
         'email': emailCtrl.text.trim(),
         'phone number': numbrCtrl.text.trim(),
+        'profileImage': imageUrl
+
       });
       Get.back();
       Get.snackbar(
