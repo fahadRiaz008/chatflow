@@ -1,7 +1,6 @@
 import 'package:chatflow/Controllers/LoginCtrl/Loginctrl.dart';
 import 'package:chatflow/utils/CustomWidgets/custom_button.dart';
 import 'package:chatflow/utils/CustomWidgets/custom_text_form_field.dart';
-import 'package:chatflow/views/Dashboard/Dashboard.dart';
 import 'package:chatflow/views/SignUpScreen/SignupScreen.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -128,13 +127,13 @@ class Loginscreen extends StatelessWidget {
                             onTap: () {
                               Get.to(() => SignupScreen());
                             },
-                            child: Text(
+                            child:  Hero(tag: 'sign', child: Text(
                               "Sign Up",
                               style: TextStyle(
                                 color: Colors.deepPurple,
                                 fontWeight: FontWeight.bold,
                               ),
-                            ),
+                            ),),
                           ),
                         ],
                       ),

@@ -1,15 +1,11 @@
 import 'package:chatflow/utils/CustomWidgets/custom_Drawr.dart';
-import 'package:chatflow/views/ProfileScreen/ProfileScreen.dart';
 import 'package:chatflow/Controllers/homectrl/homectrl.dart';
-import 'package:chatflow/views/SettingScreen/SettingScreen.dart';
 import 'package:chatflow/utils/Appcolors/AppColors.dart';
 import 'package:chatflow/views/ChatScreen/ChatScreen.dart';
 import 'package:chatflow/views/ContactScreen/ContactScreen.dart';
-import 'package:chatflow/views/Dashboard/Dashboard.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 
 class Homescreen extends StatelessWidget {
@@ -398,7 +394,7 @@ class Homescreen extends StatelessWidget {
                         ),
                         onTap: () {
                           Get.to(() => Chatscreen(
-                                  uid: data[index].id,
+                                  otherUid: data[index].id,
                                   name: data[index]['name'],
                                   email: data[index]['email'],
                                 ));

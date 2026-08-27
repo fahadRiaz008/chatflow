@@ -1,5 +1,4 @@
 import 'package:chatflow/Controllers/SettingCtrl/SettingCtrl.dart';
-import 'package:chatflow/Controllers/profileCtrl/profileCtrl.dart';
 import 'package:chatflow/utils/Appcolors/AppColors.dart';
 import 'package:chatflow/views/EditProfileScreen/EditProfileScreen.dart';
 import 'package:flutter/material.dart';
@@ -53,7 +52,7 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppColors.primary.withOpacity(0.1),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                     child: Icon(Icons.person_outline, color: AppColors.primary),
                   ),
                   title: const Text(
@@ -71,7 +70,7 @@ class SettingsScreen extends StatelessWidget {
 
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppColors.primary.withOpacity(0.1),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                     child: Icon(Icons.lock_outline, color: AppColors.primary),
                   ),
                   title: const Text(
@@ -89,7 +88,7 @@ class SettingsScreen extends StatelessWidget {
 
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppColors.primary.withOpacity(0.1),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                     child: Icon(
                       Icons.security_outlined,
                       color: AppColors.primary,
@@ -133,7 +132,7 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppColors.primary.withOpacity(0.1),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                     child: Icon(
                       Icons.notifications_none,
                       color: AppColors.primary,
@@ -154,7 +153,7 @@ class SettingsScreen extends StatelessWidget {
 
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppColors.primary.withOpacity(0.1),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                     child: Icon(
                       Icons.wallpaper_outlined,
                       color: AppColors.primary,
@@ -175,7 +174,7 @@ class SettingsScreen extends StatelessWidget {
 
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppColors.primary.withOpacity(0.1),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                     child: Icon(
                       Icons.data_usage_outlined,
                       color: AppColors.primary,
@@ -219,7 +218,7 @@ class SettingsScreen extends StatelessWidget {
               children: [
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: AppColors.primary.withOpacity(0.1),
+                    backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                     child: Icon(Icons.info_outline, color: AppColors.primary),
                   ),
                   title: const Text(
@@ -237,7 +236,7 @@ class SettingsScreen extends StatelessWidget {
 
                 ListTile(
                   leading: CircleAvatar(
-                    backgroundColor: Colors.red.withOpacity(0.1),
+                    backgroundColor: Colors.red.withValues(alpha: 0.1),
                     child: const Icon(Icons.logout, color: Colors.red),
                   ),
                   title: const Text(

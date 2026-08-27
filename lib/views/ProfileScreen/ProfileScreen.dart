@@ -4,15 +4,16 @@ import 'package:chatflow/views/EditProfileScreen/EditProfileScreen.dart';
 import 'package:chatflow/views/SettingScreen/SettingScreen.dart';
 import 'package:chatflow/utils/Appcolors/AppColors.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
-import 'package:image_picker/image_picker.dart';
 
 class ProfileScreen extends StatelessWidget {
   ProfileScreen({super.key});
   final Profilectrl ctrl = Get.put(Profilectrl());
   final firestore = FirebaseFirestore.instance;
+  final firebaseauth = FirebaseAuth.instance;
 
   @override
   Widget build(BuildContext context) {
@@ -33,10 +34,11 @@ class ProfileScreen extends StatelessWidget {
       body: StreamBuilder(
         stream: firestore
             .collection('users')
-            .doc(GetStorage().read<String>('uid'))
+            .doc(firebaseauth.currentUser!.uid)
             .snapshots(),
 
         builder: (context, snapshot) {
+          print(firebaseauth.currentUser!.uid);
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
               child: CircularProgressIndicator(color: Color(0xFF0D9488)),
@@ -47,9 +49,9 @@ class ProfileScreen extends StatelessWidget {
             return const Center(child: Text('Profile load nahi ho saki'));
           }
 
-          if (!snapshot.hasData || !snapshot.data!.exists) {
-            return const Center(child: Text('User profile nahi mili'));
-          }
+          // if (!snapshot.hasData || !snapshot.data!.exists) {
+          //   return const Center(child: Text('User profile nahi mili'));
+          // }
 
           final data = snapshot.data!.data()!;
 
@@ -89,7 +91,6 @@ class ProfileScreen extends StatelessWidget {
                                   )
                                 : null,
                           ),
-
                         ],
                       ),
 
@@ -126,7 +127,7 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: AppColors.primary.withOpacity(0.1),
+                          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                           child: Icon(
                             Icons.person_outline,
                             color: AppColors.primary,
@@ -149,7 +150,7 @@ class ProfileScreen extends StatelessWidget {
 
                       ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: AppColors.primary.withOpacity(0.1),
+                          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                           child: Icon(
                             Icons.email_outlined,
                             color: AppColors.primary,
@@ -172,7 +173,7 @@ class ProfileScreen extends StatelessWidget {
 
                       ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: AppColors.primary.withOpacity(0.1),
+                          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                           child: Icon(
                             Icons.phone_outlined,
                             color: AppColors.primary,
@@ -205,7 +206,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: AppColors.primary.withOpacity(0.1),
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                       child: Icon(
                         Icons.edit_outlined,
                         color: AppColors.primary,
@@ -247,7 +248,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: AppColors.primary.withOpacity(0.1),
+                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                       child: Icon(
                         Icons.settings_outlined,
                         color: AppColors.primary,
@@ -274,7 +275,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   child: ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: Colors.red.withOpacity(0.1),
+                      backgroundColor: Colors.red.withValues(alpha: 0.1),
                       child: const Icon(Icons.logout, color: Colors.red),
                     ),
                     title: const Text(

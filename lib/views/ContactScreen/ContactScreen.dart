@@ -1,9 +1,5 @@
 import 'package:chatflow/utils/CustomWidgets/custom_Drawr.dart';
-import 'package:chatflow/views/ProfileScreen/ProfileScreen.dart';
-import 'package:chatflow/views/SettingScreen/SettingScreen.dart';
 import 'package:chatflow/utils/Appcolors/AppColors.dart';
-import 'package:chatflow/views/Dashboard/Dashboard.dart';
-import 'package:chatflow/views/HomeScreen/HomeScreen.dart';
 import 'package:chatflow/views/NewContactScreen/NewContactScreen.dart';
 import 'package:chatflow/views/ChatScreen/ChatScreen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -263,7 +259,7 @@ class ContactScreen extends StatelessWidget {
                             onTap: () {
                               Get.to(
                                 () => Chatscreen(
-                                  uid: data[index].id,
+                                  otherUid: data[index].id,
                                   name: data[index]['name'],
                                   email: data[index]['email'],
                                 ),

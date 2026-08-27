@@ -45,7 +45,7 @@ final Newcontactctrl ctrl = Get.put(Newcontactctrl());
               children: [
                 CircleAvatar(
                   radius: 55,
-                  backgroundColor: AppColors.primary.withOpacity(0.1),
+                  backgroundColor: AppColors.primary.withValues(alpha: 0.1),
                   child: Icon(Icons.person, size: 60, color: AppColors.primary),
                 ),
 

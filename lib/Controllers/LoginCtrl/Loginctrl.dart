@@ -17,11 +17,11 @@ class Loginctrl extends GetxController {
  RxBool isloading = false.obs;
   final box = GetStorage();
   
-  togglePassword() {
+  void togglePassword() {
     isPasswordVisible.value = !isPasswordVisible.value;
   }
 
-  loginButton(email, pass) async {
+  Future<void> loginButton(email, pass) async {
     final auth = FirebaseAuth.instance;
 
     isloading.value = true;

@@ -1,12 +1,8 @@
-import 'dart:io';
-
 import 'package:chatflow/Controllers/SignUpCtrl/SignupCtrl.dart';
-import 'package:chatflow/utils/Cloudinary_Services/CloudinaryServices.dart';
 import 'package:chatflow/utils/CustomWidgets/custom_button.dart';
 import 'package:chatflow/utils/CustomWidgets/custom_text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:image_picker/image_picker.dart';
 
 class SignupScreen extends StatelessWidget {
   SignupScreen({super.key});
@@ -53,22 +49,24 @@ class SignupScreen extends StatelessWidget {
                         borderRadius: BorderRadius.circular(60),
                         child: Stack(
                           children: [
-                           Obx(()=> CircleAvatar(
-                              radius: 55,
-                              backgroundColor: const Color(0xFFE0F2F1),
-                              backgroundImage: Ctrl.imagePath.value.isNotEmpty
-        ? FileImage(File(Ctrl.imagePath.value))
-        : null,
-                              child: ClipOval(
-                                child: Ctrl.imagePath.value.isEmpty?Image.asset(
-                                  'assets/images/logo.png',
-                                  width: 110,
-                                  height: 110,
-                                  fit: BoxFit.cover,
-                                ): null,
+                            Obx(() => CircleAvatar(
+                                radius: 55,
+                                backgroundColor: const Color(0xFFE0F2F1),
+                                backgroundImage: Ctrl.imageBytes.value != null
+                                    ? MemoryImage(Ctrl.imageBytes.value!)
+                                    : null,
+                                child: ClipOval(
+                                  child: Ctrl.imageBytes.value == null
+                                      ? Image.asset(
+                                          'assets/images/logo.png',
+                                          width: 110,
+                                          height: 110,
+                                          fit: BoxFit.cover,
+                                        )
+                                      : null,
+                                ),
                               ),
                             ),
-                           ),
 
                             Positioned(
                               right: 0,
@@ -106,23 +104,24 @@ class SignupScreen extends StatelessWidget {
                       ),
 
                       const SizedBox(height: 15),
-
-                      const Text(
+                      
+                       Text(
                         "Welcome to ChatFlow!",
                         style: TextStyle(
                           fontSize: 26,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-
+                      
                       const SizedBox(height: 8),
-
+                    Hero(tag: 'sign', child: 
                       Text(
                         "Sign up to continue",
                         style: TextStyle(
                           color: Colors.grey.shade600,
                           fontSize: 16,
                         ),
+                      ),
                       ),
 
                       const SizedBox(height: 20),

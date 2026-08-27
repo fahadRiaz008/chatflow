@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:chatflow/utils/Cloudinary_Services/CloudinaryServices.dart';
 import 'package:chatflow/views/LoginScreen/LoginScreen.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -17,40 +18,40 @@ class Signupctrl extends GetxController {
   RxBool isConfirmPasswordVisible = false.obs;
   RxBool isLoading = false.obs;
   RxString imagePath = ''.obs;
+  RxString imageName = ''.obs;
+  Rx<Uint8List?> imageBytes = Rx<Uint8List?>(null);
   RxString profileImage = ''.obs;
 
   final firestore = FirebaseFirestore.instance;
   final auth = FirebaseAuth.instance;
 
-  togglePassword() {
+  void togglePassword() {
     isPasswordVisible.value = !isPasswordVisible.value;
   }
 
-  toggleConfirmPassword() {
+  void toggleConfirmPassword() {
     isConfirmPasswordVisible.value = !isConfirmPasswordVisible.value;
   }
-
 
   Future<void> pickImage() async {
     try {
       final ImagePicker picker = ImagePicker();
 
-      final pickedFile = await picker.pickImage(
-        source: ImageSource.gallery,
-      );
+      final pickedFile = await picker.pickImage(source: ImageSource.gallery);
 
       if (pickedFile == null) {
         return;
       }
 
       imagePath.value = pickedFile.path;
+      imageName.value = pickedFile.name;
+      imageBytes.value = await pickedFile.readAsBytes();
 
       print("Selected Image: ${imagePath.value}");
     } catch (e) {
       print("Image Picker Error: $e");
     }
   }
-
 
   Future<void> signupButton() async {
     if (nameCtrl.text.trim().isEmpty ||
@@ -80,21 +81,21 @@ class Signupctrl extends GetxController {
     try {
       isLoading.value = true;
 
-       await auth
-          .createUserWithEmailAndPassword(
-            email: emailCtrl.text.trim(),
-            password: passwordCtrl.text.trim(),
-          );
+      await auth.createUserWithEmailAndPassword(
+        email: emailCtrl.text.trim(),
+        password: passwordCtrl.text.trim(),
+      );
 
       final String uid = auth.currentUser!.uid;
 
       print("Firebase Account Created");
       print("UID: $uid");
 
-
-      if (imagePath.value.isNotEmpty) {
+      if (imageBytes.value != null || imagePath.value.isNotEmpty) {
         final String? uploadedUrl = await Cloudinaryservices().uploadImage(
-          imagePath.value,
+          filePath: imagePath.value,
+          fileBytes: imageBytes.value,
+          fileName: imageName.value,
         );
 
         if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
@@ -105,7 +106,6 @@ class Signupctrl extends GetxController {
         }
       }
 
-
       await firestore.collection('users').doc(uid).set({
         'name': nameCtrl.text.trim(),
 
@@ -114,6 +114,7 @@ class Signupctrl extends GetxController {
         'phone number': numberCtrl.text.trim(),
 
         'profileImage': profileImage.value,
+        'time': Timestamp.now(),
       });
 
       print("User Added To Firestore");

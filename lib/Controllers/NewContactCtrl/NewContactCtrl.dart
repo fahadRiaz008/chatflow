@@ -13,11 +13,11 @@ final TextEditingController emailCtrl = TextEditingController();
 final firestore =FirebaseFirestore.instance;
 RxBool isloading = false.obs;
 
-NewContact()async{
+Future<void> NewContact()async{
   isloading.value = true;
   await firestore.collection('users').doc().set({
   
-    'name': firstnameCtrl.text.trim() + ' ' + lastnameCtrl.text.trim(),
+    'name': '${firstnameCtrl.text.trim()} ${lastnameCtrl.text.trim()}',
      'phone Number': numberCtrl.text.trim(),
      'email': emailCtrl.text.trim(),
 

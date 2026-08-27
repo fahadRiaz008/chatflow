@@ -63,10 +63,15 @@ class EditProfileCtrl extends GetxController {
       return;
     }
 
-    imagePath = pickedFile.path;
-    isLoading.value = true;
+      imagePath = pickedFile.path;
+      final bytes = await pickedFile.readAsBytes();
+      isLoading.value = true;
 
-     imageUrl = await Cloudinaryservices().uploadImage(imagePath!);
+      imageUrl = await Cloudinaryservices().uploadImage(
+        fileBytes: bytes,
+        filePath: imagePath,
+        fileName: pickedFile.name,
+      );
 
     if (imageUrl == null || imageUrl!.isEmpty) {
       Get.snackbar(
