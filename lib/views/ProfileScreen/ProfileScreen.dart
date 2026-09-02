@@ -11,47 +11,76 @@ import 'package:get_storage/get_storage.dart';
 
 class ProfileScreen extends StatelessWidget {
   ProfileScreen({super.key});
+
   final Profilectrl ctrl = Get.put(Profilectrl());
+
   final firestore = FirebaseFirestore.instance;
   final firebaseauth = FirebaseAuth.instance;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: AppColors.background,
+
+      // ================= APP BAR =================
       appBar: AppBar(
         backgroundColor: AppColors.primary,
-        foregroundColor: Colors.white,
         elevation: 0,
+        centerTitle: false,
+
         title: const Text(
           "My Profile",
-          style: TextStyle(fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.white,
+            fontWeight: FontWeight.w700,
+            fontSize: 19,
+          ),
         ),
-        centerTitle: true,
-        iconTheme: IconThemeData(color: Colors.white),
+
+        foregroundColor: Colors.white,
+
+        iconTheme: const IconThemeData(color: Colors.white),
       ),
+
       drawer: CustomDrawr(),
 
-      body: StreamBuilder(
+      // ================= BODY =================
+      body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
         stream: firestore
             .collection('users')
             .doc(firebaseauth.currentUser!.uid)
             .snapshots(),
 
         builder: (context, snapshot) {
-          print(firebaseauth.currentUser!.uid);
+          // Loading
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(
-              child: CircularProgressIndicator(color: Color(0xFF0D9488)),
+              child: CircularProgressIndicator(
+                color: AppColors.accent,
+                strokeWidth: 2.5,
+              ),
             );
           }
 
+          // Error
           if (snapshot.hasError) {
-            return const Center(child: Text('Profile load nahi ho saki'));
+            return const Center(
+              child: Text(
+                'Profile load nahi ho saki',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+            );
           }
 
-          // if (!snapshot.hasData || !snapshot.data!.exists) {
-          //   return const Center(child: Text('User profile nahi mili'));
-          // }
+          // No data
+          if (!snapshot.hasData || !snapshot.data!.exists) {
+            return const Center(
+              child: Text(
+                'User profile nahi mili',
+                style: TextStyle(color: AppColors.textSecondary),
+              ),
+            );
+          }
 
           final data = snapshot.data!.data()!;
 
@@ -61,241 +90,563 @@ class ProfileScreen extends StatelessWidget {
           final String image = data['profileImage'] ?? '';
 
           return SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+
+            padding: const EdgeInsets.only(bottom: 120),
+
             child: Column(
               children: [
+                // =====================================================
+                // PROFILE HEADER
+                // =====================================================
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.only(top: 25, bottom: 30),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    borderRadius: const BorderRadius.only(
-                      bottomLeft: Radius.circular(30),
-                      bottomRight: Radius.circular(30),
+
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+
+                      colors: [AppColors.primary, AppColors.secondary],
+                    ),
+
+                    borderRadius: BorderRadius.only(
+                      bottomLeft: Radius.circular(32),
+                      bottomRight: Radius.circular(32),
                     ),
                   ),
-                  child: Column(
-                    children: [
-                      Stack(
-                        children: [
-                          CircleAvatar(
-                            radius: 55,
-                            backgroundColor: Colors.white,
+
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 25, 20, 30),
+
+                    child: Column(
+                      children: [
+                        // Profile Image
+                        Container(
+                          width: 118,
+                          height: 118,
+
+                          padding: const EdgeInsets.all(4),
+
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+
+                            color: Colors.white.withOpacity(0.20),
+
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.55),
+                              width: 1.5,
+                            ),
+                          ),
+
+                          child: CircleAvatar(
+                            backgroundColor: AppColors.surface,
+
                             backgroundImage: image.isNotEmpty
                                 ? NetworkImage(image)
                                 : null,
+
                             child: image.isEmpty
-                                ? Icon(
-                                    Icons.person,
-                                    size: 65,
+                                ? const Icon(
+                                    Icons.person_rounded,
+                                    size: 58,
                                     color: AppColors.primary,
                                   )
                                 : null,
                           ),
-                        ],
-                      ),
-
-                      SizedBox(height: 12),
-
-                      Text(
-                        name,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.bold,
                         ),
-                      ),
 
-                      SizedBox(height: 5),
+                        const SizedBox(height: 16),
 
-                      Text(
-                        email,
-                        style: TextStyle(color: Colors.white70, fontSize: 14),
-                      ),
-                    ],
+                        // Name
+                        Text(
+                          name.isEmpty ? 'User' : name,
+
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 23,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+
+                        const SizedBox(height: 8),
+
+                        // Email
+                        Container(
+                          constraints: const BoxConstraints(maxWidth: 280),
+
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 7,
+                          ),
+
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.12),
+
+                            borderRadius: BorderRadius.circular(20),
+
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.18),
+                            ),
+                          ),
+
+                          child: Text(
+                            email,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+
+                            style: const TextStyle(
+                              color: Colors.white70,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
 
-                SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 15),
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: Column(
-                    children: [
-                      ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                          child: Icon(
-                            Icons.person_outline,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        title: Text(
-                          "Name",
-                          style: TextStyle(color: Colors.grey, fontSize: 13),
-                        ),
-                        subtitle: Text(
-                          name,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
+                // =====================================================
+                // PERSONAL INFORMATION TITLE
+                // =====================================================
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 18),
 
-                      Divider(indent: 70),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
 
-                      ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                          child: Icon(
-                            Icons.email_outlined,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        title: const Text(
-                          "Email",
-                          style: TextStyle(color: Colors.grey, fontSize: 13),
-                        ),
-                        subtitle: Text(
-                          email,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
+                    child: Text(
+                      "Personal Information",
 
-                      const Divider(indent: 70),
-
-                      ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                          child: Icon(
-                            Icons.phone_outlined,
-                            color: AppColors.primary,
-                          ),
-                        ),
-                        title: const Text(
-                          "Phone",
-                          style: TextStyle(color: Colors.grey, fontSize: 13),
-                        ),
-                        subtitle: Text(
-                          number,
-                          style: TextStyle(
-                            fontWeight: FontWeight.bold,
-                            fontSize: 15,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                SizedBox(height: 15),
-
-                // Edit Profile
-                Card(
-                  margin: EdgeInsets.symmetric(horizontal: 15),
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                      child: Icon(
-                        Icons.edit_outlined,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    title: const Text(
-                      "Edit Profile",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-                    onTap: () {
-                      final box = GetStorage();
-                      final String? userUid = box.read<String>('uid');
-
-                      print("UID: $userUid");
-
-                      if (userUid == null || userUid.isEmpty) {
-                        Get.snackbar(
-                          'Error',
-                          'UID GetStorage mein nahi mili',
-                          snackPosition: SnackPosition.BOTTOM,
-                        );
-                        return;
-                      }
-
-                      Get.to(() => EditProfileScreen(uid: userUid));
-                    },
-                  ),
-                ),
-
-                SizedBox(height: 10),
-
-                // Settings
-                Card(
-                  margin: EdgeInsets.symmetric(horizontal: 15),
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: AppColors.primary.withValues(alpha: 0.1),
-                      child: Icon(
-                        Icons.settings_outlined,
-                        color: AppColors.primary,
-                      ),
-                    ),
-                    title: Text(
-                      "Settings",
-                      style: TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    trailing: Icon(Icons.arrow_forward_ios, size: 16),
-                    onTap: () {
-                      Get.to(() => SettingsScreen());
-                    },
-                  ),
-                ),
-
-                SizedBox(height: 10),
-
-                Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 15),
-                  elevation: 2,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(15),
-                  ),
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Colors.red.withValues(alpha: 0.1),
-                      child: const Icon(Icons.logout, color: Colors.red),
-                    ),
-                    title: const Text(
-                      "Logout",
                       style: TextStyle(
-                        color: Colors.red,
-                        fontWeight: FontWeight.bold,
+                        color: AppColors.text,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    onTap: () {
-                      // Logout
-                    },
                   ),
                 ),
 
-                const SizedBox(height: 25),
+                const SizedBox(height: 10),
+
+                // =====================================================
+                // PERSONAL INFORMATION CARD
+                // =====================================================
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 14),
+
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+
+                    borderRadius: BorderRadius.circular(22),
+
+                    border: Border.all(
+                      color: AppColors.divider.withOpacity(0.60),
+                    ),
+
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.03),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
+                  ),
+
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(22),
+
+                    child: Column(
+                      children: [
+                        // FULL NAME
+                        _profileInfoTile(
+                          icon: Icons.person_outline_rounded,
+                          title: "Full Name",
+                          value: name,
+                        ),
+
+                        _divider(),
+
+                        // EMAIL
+                        _profileInfoTile(
+                          icon: Icons.email_outlined,
+                          title: "Email Address",
+                          value: email,
+                        ),
+
+                        _divider(),
+
+                        // PHONE
+                        _profileInfoTile(
+                          icon: Icons.phone_outlined,
+                          title: "Phone Number",
+                          value: number,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // =====================================================
+                // ACCOUNT TITLE
+                // =====================================================
+                const Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 18),
+
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+
+                    child: Text(
+                      "Account",
+
+                      style: TextStyle(
+                        color: AppColors.text,
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                // =====================================================
+                // ACCOUNT CARD
+                // =====================================================
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 14),
+
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+
+                    borderRadius: BorderRadius.circular(22),
+
+                    border: Border.all(
+                      color: AppColors.divider.withOpacity(0.60),
+                    ),
+                  ),
+
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(22),
+
+                    child: Column(
+                      children: [
+                        // EDIT PROFILE
+                        _actionTile(
+                          icon: Icons.edit_outlined,
+                          title: "Edit Profile",
+                          subtitle: "Update your personal information",
+
+                          onTap: () {
+                            final box = GetStorage();
+
+                            final String? userUid = box.read<String>('uid');
+
+                            print("UID: $userUid");
+
+                            if (userUid == null || userUid.isEmpty) {
+                              Get.snackbar(
+                                'Error',
+                                'UID GetStorage mein nahi mili',
+                                snackPosition: SnackPosition.BOTTOM,
+                              );
+
+                              return;
+                            }
+
+                            Get.to(() => EditProfileScreen(uid: userUid));
+                          },
+                        ),
+
+                        _divider(),
+
+                        // SETTINGS
+                        _actionTile(
+                          icon: Icons.settings_outlined,
+                          title: "Settings",
+                          subtitle: "Manage your app preferences",
+
+                          onTap: () {
+                            Get.to(() => SettingsScreen());
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 14),
+
+                // =====================================================
+                // LOGOUT
+                // =====================================================
+                Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 14),
+
+                  decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.05),
+
+                    borderRadius: BorderRadius.circular(22),
+
+                    border: Border.all(color: Colors.red.withOpacity(0.12)),
+                  ),
+
+                  child: Material(
+                    color: Colors.transparent,
+
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(22),
+
+                      onTap: () {
+                        // Logout logic
+                      },
+
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+
+                        child: Row(
+                          children: [
+                            // Icon
+                            Container(
+                              width: 46,
+                              height: 46,
+
+                              decoration: BoxDecoration(
+                                color: Colors.red.withOpacity(0.10),
+
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+
+                              child: const Icon(
+                                Icons.logout_rounded,
+                                color: Colors.red,
+                              ),
+                            ),
+
+                            const SizedBox(width: 14),
+
+                            // Text
+                            const Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+
+                                children: [
+                                  Text(
+                                    "Logout",
+
+                                    style: TextStyle(
+                                      color: Colors.red,
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 15,
+                                    ),
+                                  ),
+
+                                  SizedBox(height: 4),
+
+                                  Text(
+                                    "Sign out from your account",
+
+                                    style: TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 11,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            // Arrow
+                            const Icon(
+                              Icons.arrow_forward_ios_rounded,
+                              color: Colors.red,
+                              size: 15,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
               ],
             ),
           );
         },
+      ),
+    );
+  }
+
+  // ============================================================
+  // DIVIDER
+  // ============================================================
+
+  Widget _divider() {
+    return Padding(
+      padding: const EdgeInsets.only(left: 76),
+
+      child: Divider(
+        height: 1,
+        thickness: 0.7,
+        color: AppColors.divider.withOpacity(0.65),
+      ),
+    );
+  }
+
+  // ============================================================
+  // PROFILE INFORMATION TILE
+  // ============================================================
+
+  Widget _profileInfoTile({
+    required IconData icon,
+    required String title,
+    required String value,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+
+      child: Row(
+        children: [
+          // Icon
+          Container(
+            width: 46,
+            height: 46,
+
+            decoration: BoxDecoration(
+              color: AppColors.secondary.withOpacity(0.10),
+
+              borderRadius: BorderRadius.circular(14),
+            ),
+
+            child: Icon(icon, color: AppColors.secondary, size: 22),
+          ),
+
+          const SizedBox(width: 14),
+
+          // Text
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+
+              children: [
+                Text(
+                  title,
+
+                  style: const TextStyle(
+                    color: AppColors.textMuted,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+
+                const SizedBox(height: 5),
+
+                Text(
+                  value.isEmpty ? 'Not available' : value,
+
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+
+                  style: const TextStyle(
+                    color: AppColors.text,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ============================================================
+  // ACCOUNT ACTION TILE
+  // ============================================================
+
+  Widget _actionTile({
+    required IconData icon,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+
+      child: InkWell(
+        onTap: onTap,
+
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+
+          child: Row(
+            children: [
+              // Icon
+              Container(
+                width: 46,
+                height: 46,
+
+                decoration: BoxDecoration(
+                  color: AppColors.secondary.withOpacity(0.10),
+
+                  borderRadius: BorderRadius.circular(14),
+                ),
+
+                child: Icon(icon, color: AppColors.secondary, size: 22),
+              ),
+
+              const SizedBox(width: 14),
+
+              // Text
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+
+                  children: [
+                    Text(
+                      title,
+
+                      style: const TextStyle(
+                        color: AppColors.text,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+
+                    const SizedBox(height: 4),
+
+                    Text(
+                      subtitle,
+
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+
+                      style: const TextStyle(
+                        color: AppColors.textSecondary,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Arrow
+              const Icon(
+                Icons.arrow_forward_ios_rounded,
+                color: AppColors.textMuted,
+                size: 14,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

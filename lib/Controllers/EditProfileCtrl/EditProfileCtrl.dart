@@ -53,25 +53,29 @@ class EditProfileCtrl extends GetxController {
     }
   } 
 
-  Future changeProfileImage() async {
-    try {
-    ImagePicker picker =ImagePicker();
+  Future<void> changeProfileImage() async {
+  try {
+    final ImagePicker picker = ImagePicker();
 
-    final pickedFile = await picker.pickImage(source: ImageSource.gallery);
+    final XFile? pickedFile = await picker.pickImage(
+      source: ImageSource.gallery,
+    );
 
     if (pickedFile == null) {
       return;
     }
 
-      imagePath = pickedFile.path;
-      final bytes = await pickedFile.readAsBytes();
-      isLoading.value = true;
+    imagePath = pickedFile.path;
 
-      imageUrl = await Cloudinaryservices().uploadImage(
-        fileBytes: bytes,
-        filePath: imagePath,
-        fileName: pickedFile.name,
-      );
+    final bytes = await pickedFile.readAsBytes();
+
+    isLoading.value = true;
+
+    imageUrl = await Cloudinaryservices().uploadFile(
+      fileBytes: bytes,
+      fileName: pickedFile.name,
+      fileType: 'image',
+    );
 
     if (imageUrl == null || imageUrl!.isEmpty) {
       Get.snackbar(
@@ -83,25 +87,28 @@ class EditProfileCtrl extends GetxController {
     }
 
     await firestore.collection('users').doc(uid).update({
-      'profileImage': imageUrl
+      'profileImage': imageUrl,
     });
-      profileImage.value = imageUrl!;
+
+    profileImage.value = imageUrl!;
 
     Get.snackbar(
       'Success',
       'Profile picture updated',
       snackPosition: SnackPosition.BOTTOM,
     );
-    } catch (e){
-      Get.snackbar(
-        'Error',
-        'Profile picture update nahi ho saki',
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } finally {
-      isLoading.value = false;
-    }
+  } catch (e) {
+    print("PROFILE IMAGE ERROR: $e");
+
+    Get.snackbar(
+      'Error',
+      'Profile picture update nahi ho saki',
+      snackPosition: SnackPosition.BOTTOM,
+    );
+  } finally {
+    isLoading.value = false;
   }
+}
 
   Future<void> updateProfile() async {
     

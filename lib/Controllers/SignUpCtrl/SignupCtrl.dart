@@ -17,7 +17,7 @@ class Signupctrl extends GetxController {
   RxBool isPasswordVisible = false.obs;
   RxBool isConfirmPasswordVisible = false.obs;
   RxBool isLoading = false.obs;
-  RxString imagePath = ''.obs;
+ 
   RxString imageName = ''.obs;
   Rx<Uint8List?> imageBytes = Rx<Uint8List?>(null);
   RxString profileImage = ''.obs;
@@ -43,11 +43,9 @@ class Signupctrl extends GetxController {
         return;
       }
 
-      imagePath.value = pickedFile.path;
       imageName.value = pickedFile.name;
       imageBytes.value = await pickedFile.readAsBytes();
 
-      print("Selected Image: ${imagePath.value}");
     } catch (e) {
       print("Image Picker Error: $e");
     }
@@ -91,20 +89,21 @@ class Signupctrl extends GetxController {
       print("Firebase Account Created");
       print("UID: $uid");
 
-      if (imageBytes.value != null || imagePath.value.isNotEmpty) {
-        final String? uploadedUrl = await Cloudinaryservices().uploadImage(
-          filePath: imagePath.value,
-          fileBytes: imageBytes.value,
-          fileName: imageName.value,
-        );
+     if (imageBytes.value != null) {
+  final String? uploadedUrl =
+      await Cloudinaryservices().uploadFile(
+    fileBytes: imageBytes.value!,
+    fileName: imageName.value,
+    fileType: 'image',
+  );
 
-        if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
-          profileImage.value = uploadedUrl;
+  if (uploadedUrl != null && uploadedUrl.isNotEmpty) {
+    profileImage.value = uploadedUrl;
 
-          print("Cloudinary URL:");
-          print(profileImage.value);
-        }
-      }
+    print("Cloudinary URL:");
+    print(profileImage.value);
+  }
+}
 
       await firestore.collection('users').doc(uid).set({
         'name': nameCtrl.text.trim(),

@@ -21,7 +21,7 @@ class Loginctrl extends GetxController {
     isPasswordVisible.value = !isPasswordVisible.value;
   }
 
-  Future<void> loginButton(email, pass) async {
+  Future<void> loginButton(String email, String pass) async {
     final auth = FirebaseAuth.instance;
 
     isloading.value = true;

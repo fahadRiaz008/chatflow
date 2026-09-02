@@ -13,7 +13,7 @@ final TextEditingController emailCtrl = TextEditingController();
 final firestore =FirebaseFirestore.instance;
 RxBool isloading = false.obs;
 
-Future<void> NewContact()async{
+  Future<void> newContact() async {
   isloading.value = true;
   await firestore.collection('users').doc().set({
   
@@ -27,9 +27,10 @@ Get.snackbar(
       "You can now Chat with this Contact",
       snackPosition: SnackPosition.BOTTOM,
     );
-isloading.value = false;
+    isloading.value = false;
     Get.off(() => ContactScreen());
-}
+  }
 
-
+  // ignore: non_constant_identifier_names
+  Future<void> NewContact() => newContact();
 }

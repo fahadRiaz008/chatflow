@@ -9,27 +9,39 @@ class Cloudinaryservices {
     cloudName: "jfjrlmke",
   );
 
-  Future<String?> uploadImage({
-    String? filePath,
-    Uint8List? fileBytes,
-    String? fileName,
+    Future<String?> uploadFile({
+    required Uint8List fileBytes,
+    required String fileName,
+    required String fileType,
   }) async {
     try {
+      CloudinaryResourceType resourceType;
+
+      if (fileType == 'image') {
+        resourceType = CloudinaryResourceType.image;
+      } 
+      else if (fileType == 'video') {
+        resourceType = CloudinaryResourceType.video;
+      } 
+      else {
+        resourceType = CloudinaryResourceType.raw;
+      }
+
       final response = await cloudinary.upload(
-        file: filePath,
         fileBytes: fileBytes,
         fileName: fileName,
-        resourceType: CloudinaryResourceType.image,
+        resourceType: resourceType,
       );
+
       if (response.isSuccessful) {
         return response.secureUrl;
       } else {
-        print('Error uploading image: ${response.error}');
+        print("Upload Error: ${response.error}");
         return null;
       }
     } catch (e) {
-      print('Error uploading image: $e');
+      print("Upload Exception: $e");
       return null;
     }
   }
-}
+}
