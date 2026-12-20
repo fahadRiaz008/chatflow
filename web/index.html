@@ -31,6 +31,13 @@
 
   <title>ChatFlow</title>
   <link rel="manifest" href="manifest.json">
+  <!-- Speed: start downloading the app + engine in parallel with
+       flutter_bootstrap.js instead of waiting for it to request them. -->
+  <link rel="preload" href="main.dart.js" as="script">
+  <link rel="preload" href="canvaskit/canvaskit.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="preload" href="canvaskit/canvaskit.js" as="script">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
 </head>
 <body>
   <!--
