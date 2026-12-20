@@ -435,11 +435,22 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
           }
         });
       }
-      await _joinRoom(call);
+      const terminal = {
+        CallStatus.rejected,
+        CallStatus.ended,
+        CallStatus.missed,
+        CallStatus.busy,
+      };
+      if (!terminal.contains(call.status)) await _joinRoom(call);
     }
-    if (call.status == CallStatus.rejected && widget.isCaller) {
-      _finish('Call declined');
-    } else if (call.status == CallStatus.ended && !widget.isCaller) {
+    // Terminal status ends the call on BOTH sides, whoever hung up.
+    // (Previously 'ended' only closed the callee, so when the callee
+    // hung up the caller's screen kept running.)
+    if (call.status == CallStatus.rejected) {
+      _finish(widget.isCaller ? 'Call declined' : null);
+    } else if (call.status == CallStatus.ended ||
+        call.status == CallStatus.missed ||
+        call.status == CallStatus.busy) {
       _finish('Call ended');
     } else if (call.status == CallStatus.accepted) {
       _ringTimeout?.cancel();
@@ -473,7 +484,15 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
       _listener = room.createListener();
       _listener!
         ..on<ParticipantConnectedEvent>((_) => _refresh())
-        ..on<ParticipantDisconnectedEvent>((_) => _refresh())
+        ..on<ParticipantDisconnectedEvent>((_) {
+          _refresh();
+          // 1-to-1: other side left the room (hung up / closed tab) ->
+          // end here too instead of running alone.
+          if (!_ended && !(_call?.isGroup ?? false) && _timer != null) {
+            CallService.setStatus(widget.callId, 'ended');
+            _finish('Call ended');
+          }
+        })
         ..on<TrackSubscribedEvent>((_) => _refresh())
         ..on<TrackUnsubscribedEvent>((_) => _refresh())
         ..on<TrackMutedEvent>((_) => _refresh())
@@ -498,7 +517,10 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
       } catch (_) {}
       await room.localParticipant?.setMicrophoneEnabled(true);
       if (call.isVideo) {
-        await room.localParticipant?.setCameraEnabled(true);
+        await room.localParticipant?.setCameraEnabled(
+          true,
+          cameraCaptureOptions: _cameraOptions(),
+        );
       }
       try {
         await Hardware.instance.setSpeakerphoneOn(_speakerOn);
@@ -524,9 +546,25 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
     _refresh();
   }
 
+  CameraCaptureOptions _cameraOptions() {
+    // Capture in the screen's orientation: portrait phone -> portrait
+    // video, laptop -> landscape. Default was always 16:9 landscape,
+    // which looked heavily zoomed/cropped on a portrait phone.
+    final size = View.of(context).physicalSize;
+    final portrait = size.height > size.width;
+    return CameraCaptureOptions(
+      params: portrait
+          ? const VideoParameters(dimensions: VideoDimensions(720, 1280))
+          : VideoParametersPresets.h720_169,
+    );
+  }
+
   Future<void> _toggleCam() async {
     _camOn = !_camOn;
-    await _room?.localParticipant?.setCameraEnabled(_camOn);
+    await _room?.localParticipant?.setCameraEnabled(
+      _camOn,
+      cameraCaptureOptions: _cameraOptions(),
+    );
     _refresh();
   }
 
@@ -640,7 +678,7 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
                     child: _videoTrackOf(local) != null && _camOn
                         ? VideoTrackRenderer(
                             _videoTrackOf(local)!,
-                            fit: VideoViewFit.cover,
+                            fit: VideoViewFit.contain,
                           )
                         : const Center(
                             child: Icon(
@@ -664,7 +702,7 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
                           Icons.keyboard_arrow_down_rounded,
                           color: Colors.white,
                         ),
-                        onPressed: () => Get.back(),
+                        onPressed: _hangUp,
                       ),
                       Expanded(
                         child: Column(
@@ -857,6 +895,12 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
 
   Widget _tileGrid(List<RemoteParticipant> remotes) {
     final count = remotes.length;
+    if (count == 1) {
+      // 1-to-1: remote fills the whole screen; contain-fit shows the
+      // full frame (laptop landscape on phone and vice versa) instead
+      // of cover-cropping it into a zoomed picture.
+      return _tile(remotes.first);
+    }
     final cols = count <= 1 ? 1 : (count <= 4 ? 2 : 3);
     return GridView.builder(
       padding: EdgeInsets.only(
@@ -870,63 +914,58 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
         childAspectRatio: count == 1 ? 0.62 : 0.85,
       ),
       itemCount: count,
-      itemBuilder: (context, i) {
-        final p = remotes[i];
-        final track = _videoTrackOf(p);
-        final name = p.name.isEmpty ? 'Participant' : p.name;
-        return Container(
-          decoration: BoxDecoration(
-            color: const Color(0xFF232442),
-            border: p.isSpeaking
-                ? Border.all(color: const Color(0xFF8B5CF6), width: 3)
-                : null,
-          ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              if (track != null)
-                VideoTrackRenderer(track, fit: VideoViewFit.cover)
-              else
-                Center(child: FlowAvatar(name: name, radius: 40)),
-              Positioned(
-                left: 10,
-                bottom: 10,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 9,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.black54,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (p.isMuted)
-                        const Padding(
-                          padding: EdgeInsets.only(right: 5),
-                          child: Icon(
-                            Icons.mic_off_rounded,
-                            color: Colors.white,
-                            size: 14,
-                          ),
-                        ),
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+      itemBuilder: (context, i) => _tile(remotes[i]),
+    );
+  }
+
+  Widget _tile(RemoteParticipant p) {
+    final track = _videoTrackOf(p);
+    final name = p.name.isEmpty ? 'Participant' : p.name;
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF232442),
+        border: p.isSpeaking
+            ? Border.all(color: const Color(0xFF8B5CF6), width: 3)
+            : null,
+      ),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (track != null)
+            VideoTrackRenderer(track, fit: VideoViewFit.contain)
+          else
+            Center(child: FlowAvatar(name: name, radius: 40)),
+          Positioned(
+            left: 10,
+            bottom: 10,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.black54,
+                borderRadius: BorderRadius.circular(12),
               ),
-            ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (p.isMuted)
+                    const Padding(
+                      padding: EdgeInsets.only(right: 5),
+                      child: Icon(
+                        Icons.mic_off_rounded,
+                        color: Colors.white,
+                        size: 14,
+                      ),
+                    ),
+                  Text(
+                    name,
+                    style: const TextStyle(color: Colors.white, fontSize: 13),
+                  ),
+                ],
+              ),
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
