@@ -160,7 +160,7 @@ class StatusItem {
   String get type => (data['type'] ?? 'text') as String;
   String get text => (data['text'] ?? '') as String;
   String get imageUrl => (data['imageUrl'] ?? '') as String;
-  int get bgColor => (data['bgColor'] as num?)?.toInt() ?? 0xFF008069;
+  int get bgColor => (data['bgColor'] as num?)?.toInt() ?? 0xFF4F46E5;
   DateTime? get createdAt => tsToDate(data['createdAt']);
   DateTime? get expiresAt => tsToDate(data['expiresAt']);
   List<dynamic> get viewers => data['viewers'] as List? ?? const [];

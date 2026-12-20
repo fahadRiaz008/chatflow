@@ -38,7 +38,7 @@ class StatusService {
     required String type,
     String text = '',
     String imageUrl = '',
-    int bgColor = 0xFF008069,
+    int bgColor = 0xFF4F46E5,
   }) async {
     final now = DateTime.now();
     await col.add({
@@ -249,14 +249,14 @@ class _TextStatusComposerState extends State<TextStatusComposer> {
   int colorIndex = 0;
   bool busy = false;
   static const colors = [
-    Color(0xFF008069),
+    Color(0xFF4F46E5),
     Color(0xFF7C5CFC),
     Color(0xFFFF6B6B),
     Color(0xFF2D9CDB),
     Color(0xFFF5A623),
-    Color(0xFF111B21),
+    Color(0xFF17172B),
     Color(0xFFEB5757),
-    Color(0xFF27AE60),
+    Color(0xFF6366F1),
   ];
 
   @override

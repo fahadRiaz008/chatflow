@@ -50,13 +50,20 @@ class _HomeShellState extends State<HomeShell> {
       margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
       decoration: BoxDecoration(
-        color: dark ? const Color(0xFF1F2C34) : FlowColors.tealDark,
+        gradient: LinearGradient(
+          colors: dark
+              ? const [Color(0xFF232442), Color(0xFF2E1065)]
+              : const [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+        ),
         borderRadius: BorderRadius.circular(34),
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.22),
-              blurRadius: 22,
-              offset: const Offset(0, 8)),
+            color: Colors.black.withValues(alpha: 0.22),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
+          ),
         ],
       ),
       child: Row(
@@ -78,8 +85,9 @@ class _HomeShellState extends State<HomeShell> {
             opacity: anim,
             child: SlideTransition(
               position: Tween(
-                      begin: const Offset(0, 0.035), end: Offset.zero)
-                  .animate(anim),
+                begin: const Offset(0, 0.035),
+                end: Offset.zero,
+              ).animate(anim),
               child: child,
             ),
           ),
@@ -93,29 +101,38 @@ class _HomeShellState extends State<HomeShell> {
 
     // WhatsApp-Web style two-pane layout.
     return Scaffold(
-      body: Row(children: [
-        SizedBox(width: 400, child: leftPane),
-        VerticalDivider(
-            width: 1, color: Theme.of(context).colorScheme.outlineVariant),
-        Expanded(
-          child: Obx(() {
-            final target = session.selectedChat.value;
-            if (target == null) {
-              return Stack(children: [
-                const Positioned.fill(child: FlowWaves(opacity: 0.16)),
-                const EmptyState(
-                  icon: Icons.forum_rounded,
-                  title: 'ChatFlow Web',
-                  subtitle:
-                      'Pick a chat on the left, or start a new conversation.\nYour messages flow everywhere.',
-                ),
-              ]);
-            }
-            return ChatScreen(
-                key: ValueKey(target.chatId), target: target, embedded: true);
-          }),
-        ),
-      ]),
+      body: Row(
+        children: [
+          SizedBox(width: 400, child: leftPane),
+          VerticalDivider(
+            width: 1,
+            color: Theme.of(context).colorScheme.outlineVariant,
+          ),
+          Expanded(
+            child: Obx(() {
+              final target = session.selectedChat.value;
+              if (target == null) {
+                return Stack(
+                  children: [
+                    const Positioned.fill(child: FlowWaves(opacity: 0.16)),
+                    const EmptyState(
+                      icon: Icons.forum_rounded,
+                      title: 'ChatFlow Web',
+                      subtitle:
+                          'Pick a chat on the left, or start a new conversation.\nYour messages flow everywhere.',
+                    ),
+                  ],
+                );
+              }
+              return ChatScreen(
+                key: ValueKey(target.chatId),
+                target: target,
+                embedded: true,
+              );
+            }),
+          ),
+        ],
+      ),
     );
   }
 
@@ -136,14 +153,17 @@ class _HomeShellState extends State<HomeShell> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
               decoration: BoxDecoration(
-                color: const Color(0xFF25D366),
+                color: const Color(0xFF8B5CF6),
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: Text(total > 99 ? '99+' : '$total',
-                  style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w800)),
+              child: Text(
+                total > 99 ? '99+' : '$total',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
             ),
           );
         },
@@ -156,24 +176,39 @@ class _HomeShellState extends State<HomeShell> {
         duration: const Duration(milliseconds: 280),
         curve: Curves.easeOutCubic,
         padding: EdgeInsets.symmetric(
-            horizontal: selected ? 18 : 13, vertical: 9),
+          horizontal: selected ? 18 : 13,
+          vertical: 9,
+        ),
         decoration: BoxDecoration(
-          color: selected ? FlowColors.emerald : Colors.transparent,
+          color: selected ? Colors.white : Colors.transparent,
           borderRadius: BorderRadius.circular(26),
         ),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Stack(clipBehavior: Clip.none, children: [
-            Icon(selected ? activeIcon : icon,
-                color: Colors.white, size: 23),
-            badge,
-          ]),
-          if (selected) ...[
-            const SizedBox(width: 7),
-            Text(label,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(
+                  selected ? activeIcon : icon,
+                  color: selected ? FlowColors.emeraldDeep : Colors.white,
+                  size: 23,
+                ),
+                badge,
+              ],
+            ),
+            if (selected) ...[
+              const SizedBox(width: 7),
+              Text(
+                label,
                 style: const TextStyle(
-                    color: Colors.white, fontWeight: FontWeight.w700)),
+                  color: FlowColors.emeraldDeep,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ],
           ],
-        ]),
+        ),
       ),
     );
   }

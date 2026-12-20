@@ -61,7 +61,7 @@ class FlowAvatar extends StatelessWidget {
           gradient: ringSeen
               ? const LinearGradient(colors: [Color(0xFFB9C4CC), Color(0xFFB9C4CC)])
               : const LinearGradient(
-                  colors: [Color(0xFF00C896), Color(0xFF008069), Color(0xFF53BDEB)]),
+                  colors: [Color(0xFF818CF8), Color(0xFF4F46E5), Color(0xFF8B5CF6)]),
         ),
         child: Container(
           padding: const EdgeInsets.all(2),
@@ -85,7 +85,7 @@ class FlowAvatar extends StatelessWidget {
             width: radius * 0.52,
             height: radius * 0.52,
             decoration: BoxDecoration(
-              color: const Color(0xFF25D366),
+              color: const Color(0xFF8B5CF6),
               shape: BoxShape.circle,
               border: Border.all(
                   color: Theme.of(context).colorScheme.surface, width: 2.2),
@@ -286,7 +286,7 @@ class UnreadBadge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 21),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: muted ? const Color(0xFF9AA6AD) : const Color(0xFF25D366),
+        color: muted ? const Color(0xFF9A9AB0) : const Color(0xFF8B5CF6),
         borderRadius: BorderRadius.circular(11),
       ),
       child: Text(count > 99 ? '99+' : '$count',

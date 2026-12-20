@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:http/http.dart' as http;
 import 'package:permission_handler/permission_handler.dart';
@@ -26,9 +27,9 @@ class CallService {
   static DocumentReference<Map<String, dynamic>> callDoc(String id) =>
       db.collection('calls').doc(id);
 
-  static Stream<CallRecord?> callStream(String id) => callDoc(id)
-      .snapshots()
-      .map((d) => d.exists ? CallRecord(d.id, d.data()!) : null);
+  static Stream<CallRecord?> callStream(String id) => callDoc(
+    id,
+  ).snapshots().map((d) => d.exists ? CallRecord(d.id, d.data()!) : null);
 
   static Stream<List<CallRecord>> historyStream() {
     return db
@@ -36,11 +37,14 @@ class CallService {
         .where('participants', arrayContains: myUid)
         .snapshots()
         .map((s) {
-      final list = s.docs.map((d) => CallRecord(d.id, d.data())).toList();
-      list.sort((a, b) => (b.createdAt?.millisecondsSinceEpoch ?? 0)
-          .compareTo(a.createdAt?.millisecondsSinceEpoch ?? 0));
-      return list;
-    });
+          final list = s.docs.map((d) => CallRecord(d.id, d.data())).toList();
+          list.sort(
+            (a, b) => (b.createdAt?.millisecondsSinceEpoch ?? 0).compareTo(
+              a.createdAt?.millisecondsSinceEpoch ?? 0,
+            ),
+          );
+          return list;
+        });
   }
 
   /// Returns the new call id, or null if calls are not configured.
@@ -60,9 +64,11 @@ class CallService {
     }
     final granted = await requestCallPermissions(video: video);
     if (!granted) {
-      flowSnack('Permission needed',
-          'Allow microphone${video ? ' and camera' : ''} permission to make calls.',
-          error: true);
+      flowSnack(
+        'Permission needed',
+        'Allow microphone${video ? ' and camera' : ''} permission to make calls.',
+        error: true,
+      );
       return null;
     }
     final ref = db.collection('calls').doc();
@@ -86,18 +92,27 @@ class CallService {
   }
 
   static Future<bool> requestCallPermissions({required bool video}) async {
-    final statuses = await [
-      Permission.microphone,
-      if (video) Permission.camera,
-      Permission.bluetoothConnect,
-    ].request();
-    final mic = statuses[Permission.microphone];
-    final cam = statuses[Permission.camera];
-    final micOk = mic == null || mic.isGranted || mic.isLimited;
-    final camOk = !video || cam == null || cam.isGranted || cam.isLimited;
-    // On web/desktop permission_handler may report unsupported; LiveKit /
-    // browser will prompt itself, so don't hard-block there.
-    return micOk && camOk;
+    try {
+      final statuses = await [
+        Permission.microphone,
+        if (video) Permission.camera,
+        // bluetoothConnect has no web implementation and throws there,
+        // which used to kill web calls before they even started.
+        if (!kIsWeb) Permission.bluetoothConnect,
+      ].request();
+      final mic = statuses[Permission.microphone];
+      final cam = statuses[Permission.camera];
+      final micOk = mic == null || mic.isGranted || mic.isLimited;
+      final camOk = !video || cam == null || cam.isGranted || cam.isLimited;
+      // On web/desktop permission_handler may report unsupported; LiveKit /
+      // browser will prompt itself, so don't hard-block there.
+      return micOk && camOk;
+    } catch (_) {
+      // Permission plugin unavailable (web): let the browser prompt via
+      // getUserMedia when LiveKit enables mic/camera instead of blocking.
+      if (kIsWeb) return true;
+      rethrow;
+    }
   }
 
   /// Transactional status transitions so accept/reject/timeout races
@@ -132,6 +147,12 @@ class CallService {
     required String roomName,
     required String participantName,
   }) async {
+    // LiveKit identity must be unique per participant: two users (or the
+    // same user in two tabs) joining with the same display name kick each
+    // other out of the room. Suffix the uid so identity is always unique.
+    final uniqueName = myUid.isEmpty
+        ? '$participantName (${DateTime.now().millisecondsSinceEpoch})'
+        : '$participantName ($myUid)';
     if (AppConfig.livekitTokenEndpoint.isNotEmpty) {
       final idToken =
           await FirebaseAuth.instance.currentUser?.getIdToken() ?? '';
@@ -145,7 +166,7 @@ class CallService {
             body: jsonEncode({
               'room': roomName,
               'identity': myUid,
-              'name': participantName,
+              'name': uniqueName,
             }),
           )
           .timeout(const Duration(seconds: 20));
@@ -163,20 +184,22 @@ class CallService {
       final res = await http
           .post(
             Uri.parse(
-                'https://cloud-api.livekit.io/api/sandbox/connection-details'),
+              'https://cloud-api.livekit.io/api/sandbox/connection-details',
+            ),
             headers: {
               'Content-Type': 'application/json',
               'X-Sandbox-ID': AppConfig.livekitTokenServerId,
             },
             body: jsonEncode({
               'room_name': roomName,
-              'participant_name': participantName,
+              'participant_name': uniqueName,
             }),
           )
           .timeout(const Duration(seconds: 20));
       if (res.statusCode < 200 || res.statusCode >= 300) {
         throw Exception(
-            'LiveKit token server error (${res.statusCode}). Check the token server ID and that the development token server is enabled.');
+          'LiveKit token server error (${res.statusCode}). Check the token server ID and that the development token server is enabled.',
+        );
       }
       final json = jsonDecode(res.body) as Map<String, dynamic>;
       return LiveKitConnection(

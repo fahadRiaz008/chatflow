@@ -1,34 +1,41 @@
 import 'package:flutter/material.dart';
 
-/// ChatFlow identity: emerald/teal-led, warm chat canvas, rounded surfaces.
-/// Original palette inspired by modern messenger UI kits (not a WhatsApp copy).
+/// ChatFlow identity: indigo/violet-led, lavender-mist canvas, soft
+/// rounded surfaces and a floating gradient nav — deliberately distinct
+/// from WhatsApp's teal/green look. (Field names kept for compatibility:
+/// emerald = primary indigo, mint = own-bubble lavender, etc.)
 class FlowColors {
-  static const emerald = Color(0xFF00A884);
-  static const emeraldDeep = Color(0xFF008069);
-  static const tealDark = Color(0xFF0B3B39);
-  static const mint = Color(0xFFD9FDD3);
-  static const mintSoft = Color(0xFFE7F8F0);
-  static const warmCanvas = Color(0xFFECE5DD);
-  static const warmCanvasDark = Color(0xFF0B141A);
-  static const ink = Color(0xFF111B21);
-  static const inkSoft = Color(0xFF3B4A54);
-  static const muted = Color(0xFF667781);
-  static const tickBlue = Color(0xFF53BDEB);
+  static const emerald = Color(0xFF6366F1);
+  static const emeraldDeep = Color(0xFF4F46E5);
+  static const tealDark = Color(0xFF1E1B4B);
+  static const mint = Color(0xFFE0E7FF);
+  static const mintSoft = Color(0xFFEEF2FF);
+  static const warmCanvas = Color(0xFFEEF0FA);
+  static const warmCanvasDark = Color(0xFF0F1020);
+  static const ink = Color(0xFF17172B);
+  static const inkSoft = Color(0xFF45455E);
+  static const muted = Color(0xFF71708A);
+  static const tickBlue = Color(0xFF8B5CF6);
   static const danger = Color(0xFFE5484D);
   static const amber = Color(0xFFF5A623);
   static const violet = Color(0xFF7C5CFC);
   static const coral = Color(0xFFFF6B6B);
 
   static const flowGradient = LinearGradient(
-    colors: [Color(0xFF00C896), Color(0xFF008069), Color(0xFF0B7285)],
+    colors: [Color(0xFF818CF8), Color(0xFF4F46E5), Color(0xFF8B5CF6)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const avatarPalette = <Color>[
-    Color(0xFF00A884), Color(0xFF7C5CFC), Color(0xFFFF6B6B),
-    Color(0xFFF5A623), Color(0xFF2D9CDB), Color(0xFFEB5757),
-    Color(0xFF27AE60), Color(0xFF9B51E0),
+    Color(0xFF6366F1),
+    Color(0xFF7C5CFC),
+    Color(0xFFFF6B6B),
+    Color(0xFFF5A623),
+    Color(0xFF2D9CDB),
+    Color(0xFFEB5757),
+    Color(0xFF6366F1),
+    Color(0xFF9B51E0),
   ];
 
   static Color avatarColor(String seed) {
@@ -42,27 +49,32 @@ class FlowColors {
 
 ThemeData flowTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
-  final scheme = ColorScheme.fromSeed(
-    seedColor: FlowColors.emerald,
-    brightness: brightness,
-  ).copyWith(
-    primary: FlowColors.emerald,
-    onPrimary: Colors.white,
-    secondary: FlowColors.emeraldDeep,
-    surface: dark ? const Color(0xFF111B21) : Colors.white,
-    onSurface: dark ? const Color(0xFFE9EDEF) : FlowColors.ink,
-    surfaceContainerHighest:
-        dark ? const Color(0xFF1F2C34) : const Color(0xFFF0F2F5),
-    outlineVariant: dark ? const Color(0xFF2A3942) : const Color(0xFFE3E8EB),
-    error: FlowColors.danger,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: FlowColors.emerald,
+        brightness: brightness,
+      ).copyWith(
+        primary: FlowColors.emerald,
+        onPrimary: Colors.white,
+        secondary: FlowColors.emeraldDeep,
+        surface: dark ? const Color(0xFF17172B) : Colors.white,
+        onSurface: dark ? const Color(0xFFECECF7) : FlowColors.ink,
+        surfaceContainerHighest: dark
+            ? const Color(0xFF232442)
+            : const Color(0xFFEEF0FA),
+        outlineVariant: dark
+            ? const Color(0xFF32335A)
+            : const Color(0xFFE2E4F5),
+        error: FlowColors.danger,
+      );
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
-    scaffoldBackgroundColor:
-        dark ? FlowColors.warmCanvasDark : const Color(0xFFF7F8F7),
+    scaffoldBackgroundColor: dark
+        ? FlowColors.warmCanvasDark
+        : const Color(0xFFF5F6FC),
     appBarTheme: AppBarTheme(
-      backgroundColor: dark ? const Color(0xFF1F2C34) : Colors.white,
+      backgroundColor: dark ? const Color(0xFF232442) : Colors.white,
       foregroundColor: scheme.onSurface,
       elevation: 0,
       scrolledUnderElevation: 0.5,
@@ -96,8 +108,7 @@ ThemeData flowTheme(Brightness brightness) {
         borderRadius: BorderRadius.circular(26),
         borderSide: const BorderSide(color: FlowColors.emerald, width: 1.6),
       ),
-      contentPadding:
-          const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
@@ -113,7 +124,10 @@ ThemeData flowTheme(Brightness brightness) {
       side: BorderSide.none,
       backgroundColor: scheme.surfaceContainerHighest,
       selectedColor: FlowColors.mint,
-      labelStyle: TextStyle(color: scheme.onSurface, fontWeight: FontWeight.w600),
+      labelStyle: TextStyle(
+        color: scheme.onSurface,
+        fontWeight: FontWeight.w600,
+      ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: scheme.surface,
@@ -129,19 +143,29 @@ ThemeData flowTheme(Brightness brightness) {
       behavior: SnackBarBehavior.floating,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
     ),
-    dividerTheme: DividerThemeData(color: scheme.outlineVariant, thickness: 0.7),
+    dividerTheme: DividerThemeData(
+      color: scheme.outlineVariant,
+      thickness: 0.7,
+    ),
   );
 }
 
 /// Chat wallpapers (preset gradients). Stored per chat locally.
 class Wallpapers {
-  static const names = ['Flow Warm', 'Mint', 'Sky', 'Lavender', 'Peach', 'Night'];
+  static const names = [
+    'Lavender Mist',
+    'Indigo',
+    'Sky',
+    'Lavender',
+    'Peach',
+    'Night',
+  ];
   static List<Color> colors(int i, bool dark) {
     switch (i) {
       case 1:
         return dark
-            ? const [Color(0xFF0C1F1A), Color(0xFF10281F)]
-            : const [Color(0xFFE3F6EC), Color(0xFFD2EFE0)];
+            ? const [Color(0xFF141433), Color(0xFF1B1B45)]
+            : const [Color(0xFFE6E9FF), Color(0xFFD6DBFF)];
       case 2:
         return dark
             ? const [Color(0xFF0B1B26), Color(0xFF102733)]
@@ -155,11 +179,11 @@ class Wallpapers {
             ? const [Color(0xFF2A1A12), Color(0xFF38221A)]
             : const [Color(0xFFFDEBDD), Color(0xFFFADDC4)];
       case 5:
-        return const [Color(0xFF0B141A), Color(0xFF12222E)];
+        return const [Color(0xFF0F1020), Color(0xFF1B1B45)];
       default:
         return dark
-            ? const [Color(0xFF0B141A), Color(0xFF0E1B22)]
-            : const [Color(0xFFECE5DD), Color(0xFFE6DDD2)];
+            ? const [Color(0xFF0F1020), Color(0xFF141433)]
+            : const [Color(0xFFEEF0FA), Color(0xFFE4E7F8)];
     }
   }
 }
