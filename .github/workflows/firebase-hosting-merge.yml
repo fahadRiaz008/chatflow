@@ -27,7 +27,7 @@ jobs:
 
       - name: Build web (release)
         run: >
-          flutter build web --release
+          flutter build web --release --pwa-strategy=offline-first
           --dart-define=LIVEKIT_TOKEN_SERVER_ID=${{ secrets.LIVEKIT_TOKEN_SERVER_ID }}
           --dart-define=CLOUDINARY_CLOUD_NAME=${{ secrets.CLOUDINARY_CLOUD_NAME }}
           --dart-define=CLOUDINARY_UPLOAD_PRESET=${{ secrets.CLOUDINARY_UPLOAD_PRESET }}
