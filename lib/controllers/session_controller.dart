@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:get_storage/get_storage.dart';
 
+import '../core/theme.dart';
 import '../models/models.dart';
 import '../screens/calls_screens.dart';
 import '../services/chat_service.dart';
@@ -17,6 +18,7 @@ class SessionController extends GetxController with WidgetsBindingObserver {
   final RxMap<String, AppUser> users = <String, AppUser>{}.obs;
   final RxSet<String> blocked = <String>{}.obs;
   final Rx<ThemeMode> themeMode = ThemeMode.system.obs;
+  final RxString colorThemeId = FlowThemes.deepOcean.id.obs;
   final RxInt defaultWallpaper = 0.obs;
 
   /// Selected chat for the web two-pane layout.
@@ -47,6 +49,8 @@ class SessionController extends GetxController with WidgetsBindingObserver {
       'dark' => ThemeMode.dark,
       _ => ThemeMode.system,
     };
+    colorThemeId.value = FlowThemes.byId(box.read<String>('colorTheme')).id;
+    FlowThemes.current = FlowThemes.byId(colorThemeId.value);
     defaultWallpaper.value = box.read<int>('wallpaper_default') ?? 0;
     FirebaseAuth.instance.authStateChanges().listen(_onAuth);
   }
@@ -54,6 +58,12 @@ class SessionController extends GetxController with WidgetsBindingObserver {
   void setThemeMode(ThemeMode mode) {
     themeMode.value = mode;
     box.write('themeMode', mode.name);
+  }
+
+  void setColorTheme(FlowPalette palette) {
+    FlowThemes.current = palette;
+    colorThemeId.value = palette.id;
+    box.write('colorTheme', palette.id);
   }
 
   int wallpaperFor(String chatId) =>
@@ -106,23 +116,23 @@ class SessionController extends GetxController with WidgetsBindingObserver {
         .where('status', isEqualTo: 'ringing')
         .snapshots()
         .listen((snap) {
-      for (final doc in snap.docs) {
-        final call = CallRecord(doc.id, doc.data());
-        if (call.callerId == uid) continue;
-        if (blocked.contains(call.callerId)) continue;
-        final created = call.createdAt;
-        if (created != null &&
-            DateTime.now().difference(created).inSeconds > 60) {
-          continue;
-        }
-        if (_incomingShownFor == call.id) continue;
-        _incomingShownFor = call.id;
-        Get.to(() => IncomingCallScreen(callId: call.id))?.then((_) {
-          if (_incomingShownFor == call.id) _incomingShownFor = null;
-        });
-        break;
-      }
-    }, onError: (_) {});
+          for (final doc in snap.docs) {
+            final call = CallRecord(doc.id, doc.data());
+            if (call.callerId == uid) continue;
+            if (blocked.contains(call.callerId)) continue;
+            final created = call.createdAt;
+            if (created != null &&
+                DateTime.now().difference(created).inSeconds > 60) {
+              continue;
+            }
+            if (_incomingShownFor == call.id) continue;
+            _incomingShownFor = call.id;
+            Get.to(() => IncomingCallScreen(callId: call.id))?.then((_) {
+              if (_incomingShownFor == call.id) _incomingShownFor = null;
+            });
+            break;
+          }
+        }, onError: (_) {});
   }
 
   Future<void> setPresence(bool online) async {

@@ -76,8 +76,8 @@ class _SplashScreenState extends State<SplashScreen> {
                         .onSurface
                         .withValues(alpha: 0.6),
                     fontSize: 15)),
-            const SizedBox(height: 30),
-            const SizedBox(
+            SizedBox(height: 30),
+            SizedBox(
                 width: 26,
                 height: 26,
                 child: CircularProgressIndicator(
@@ -159,10 +159,10 @@ class WelcomeScreen extends StatelessWidget {
           width: double.infinity,
           child: OutlinedButton(
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size(0, 52),
+              minimumSize: Size(0, 52),
               shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(26)),
-              side: const BorderSide(color: FlowColors.emerald, width: 1.4),
+              side: BorderSide(color: FlowColors.emerald, width: 1.4),
               foregroundColor: FlowColors.emeraldDeep,
             ),
             onPressed: () => Get.to(() => const LoginScreen()),
@@ -330,10 +330,10 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
         const SizedBox(height: 16),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Text('New to ChatFlow? '),
+          Text('New to ChatFlow? '),
           GestureDetector(
-            onTap: () => Get.off(() => const SignupScreen()),
-            child: const Text('Create account',
+            onTap: () => Get.off(() => SignupScreen()),
+            child: Text('Create account',
                 style: TextStyle(
                     color: FlowColors.emeraldDeep,
                     fontWeight: FontWeight.w700)),
@@ -446,7 +446,7 @@ class _SignupScreenState extends State<SignupScreen> {
               backgroundImage:
                   photoBytes != null ? MemoryImage(photoBytes!) : null,
               child: photoBytes == null
-                  ? const Icon(Icons.person_rounded,
+                  ? Icon(Icons.person_rounded,
                       size: 44, color: FlowColors.emeraldDeep)
                   : null,
             ),
@@ -526,10 +526,10 @@ class _SignupScreenState extends State<SignupScreen> {
         ),
         const SizedBox(height: 16),
         Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          const Text('Already have an account? '),
+          Text('Already have an account? '),
           GestureDetector(
-            onTap: () => Get.off(() => const LoginScreen()),
-            child: const Text('Log in',
+            onTap: () => Get.off(() => LoginScreen()),
+            child: Text('Log in',
                 style: TextStyle(
                     color: FlowColors.emeraldDeep,
                     fontWeight: FontWeight.w700)),

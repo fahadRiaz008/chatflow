@@ -114,7 +114,7 @@ class UpdatesTab extends StatelessWidget {
                       showRing: mine.isNotEmpty,
                     ),
                     if (mine.isEmpty)
-                      const Positioned(
+                      Positioned(
                         right: 0,
                         bottom: 0,
                         child: CircleAvatar(
@@ -133,13 +133,13 @@ class UpdatesTab extends StatelessWidget {
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                     IconButton(
                       tooltip: 'Text status',
-                      icon: const Icon(Icons.edit_rounded,
+                      icon: Icon(Icons.edit_rounded,
                           color: FlowColors.emeraldDeep),
-                      onPressed: () => Get.to(() => const TextStatusComposer()),
+                      onPressed: () => Get.to(() => TextStatusComposer()),
                     ),
                     IconButton(
                       tooltip: 'Photo status',
-                      icon: const Icon(Icons.photo_camera_rounded,
+                      icon: Icon(Icons.photo_camera_rounded,
                           color: FlowColors.emeraldDeep),
                       onPressed: () => _photoStatus(session),
                     ),
@@ -356,7 +356,7 @@ class _TextStatusComposerState extends State<TextStatusComposer> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 20),
+            padding: EdgeInsets.fromLTRB(20, 10, 20, 20),
             child: SizedBox(
               width: double.infinity,
               child: FilledButton.icon(
@@ -499,7 +499,7 @@ class _StatusViewerState extends State<StatusViewer>
                             : i == index
                                 ? AnimatedBuilder(
                                     animation: _progress,
-                                    builder: (_, __) => FractionallySizedBox(
+                                    builder: (_, _) => FractionallySizedBox(
                                       alignment: Alignment.centerLeft,
                                       widthFactor: _progress.value,
                                       child: Container(

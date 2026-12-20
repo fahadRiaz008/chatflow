@@ -132,7 +132,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                   leading: FlowAvatar(
                       name: u.displayName, photo: u.photo, online: u.online),
                   title: Text(u.displayName,
-                      style: const TextStyle(fontWeight: FontWeight.w600)),
+                      style: TextStyle(fontWeight: FontWeight.w600)),
                   subtitle: Text(u.about,
                       maxLines: 1, overflow: TextOverflow.ellipsis),
                   trailing: Checkbox(
@@ -278,13 +278,13 @@ class GroupInfoScreen extends StatelessWidget {
                     trailing: Row(mainAxisSize: MainAxisSize.min, children: [
                       if (memberAdmin)
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                               horizontal: 8, vertical: 3),
                           decoration: BoxDecoration(
                             color: FlowColors.mintSoft,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: const Text('Admin',
+                          child: Text('Admin',
                               style: TextStyle(
                                   color: FlowColors.emeraldDeep,
                                   fontSize: 11.5,
@@ -326,12 +326,12 @@ class GroupInfoScreen extends StatelessWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Material(
         color: FlowColors.mintSoft,
-        shape: const CircleBorder(),
+        shape: CircleBorder(),
         child: InkWell(
-          customBorder: const CircleBorder(),
+          customBorder: CircleBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(15),
+            padding: EdgeInsets.all(15),
             child: Icon(icon, color: FlowColors.emeraldDeep, size: 24),
           ),
         ),
@@ -474,7 +474,7 @@ class GroupInfoScreen extends StatelessWidget {
                 await ChatService.chatDoc(chat.chatId).update({
                   'groupName': nameCtrl.text.trim(),
                   'groupAbout': aboutCtrl.text.trim(),
-                  if (newPhotoUrl != null) 'groupPhoto': newPhotoUrl,
+                  'groupPhoto': ?newPhotoUrl,
                 });
                 if (ctx.mounted) Navigator.pop(ctx);
               },
@@ -589,7 +589,7 @@ class ContactInfoScreen extends StatelessWidget {
               title: const Text('Email'),
               subtitle: Text(u.email),
             ),
-            const Divider(height: 36),
+            Divider(height: 36),
             Obx(() {
               final isBlocked = session.blocked.contains(uid);
               return ListTile(
@@ -620,12 +620,12 @@ class ContactInfoScreen extends StatelessWidget {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       Material(
         color: FlowColors.mintSoft,
-        shape: const CircleBorder(),
+        shape: CircleBorder(),
         child: InkWell(
-          customBorder: const CircleBorder(),
+          customBorder: CircleBorder(),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(15),
+            padding: EdgeInsets.all(15),
             child: Icon(icon, color: FlowColors.emeraldDeep, size: 24),
           ),
         ),

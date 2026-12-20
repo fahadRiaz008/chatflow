@@ -11,7 +11,7 @@ void flowSnack(String title, String message, {bool error = false}) {
     title,
     message,
     snackPosition: SnackPosition.BOTTOM,
-    margin: const EdgeInsets.all(14),
+    margin: EdgeInsets.all(14),
     borderRadius: 14,
     backgroundColor: error ? FlowColors.danger : FlowColors.tealDark,
     colorText: Colors.white,
@@ -121,7 +121,7 @@ class _FlowWavesState extends State<FlowWaves>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _c,
-      builder: (_, __) => CustomPaint(
+      builder: (_, _) => CustomPaint(
         painter: _WavePainter(_c.value, widget.opacity),
         size: Size.infinite,
       ),
@@ -207,7 +207,7 @@ class _SoftRevealState extends State<SoftReveal>
 class Ticks extends StatelessWidget {
   final TickState state;
   final double size;
-  const Ticks({super.key, required this.state, this.size = 16});
+  Ticks({super.key, required this.state, this.size = 16});
   @override
   Widget build(BuildContext context) {
     final color = state == TickState.read
@@ -245,11 +245,11 @@ class EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(28),
+        padding: EdgeInsets.all(28),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(
-            padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
+            padding: EdgeInsets.all(20),
+            decoration: BoxDecoration(
                 gradient: FlowColors.flowGradient, shape: BoxShape.circle),
             child: Icon(icon, color: Colors.white, size: 36),
           ),

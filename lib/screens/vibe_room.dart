@@ -175,7 +175,6 @@ class _VibeRoomStripState extends State<VibeRoomStrip> {
 
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: _chatDoc.snapshots(),
       builder: (context, snap) {
@@ -201,13 +200,11 @@ class _VibeRoomStripState extends State<VibeRoomStrip> {
         final live = people.isNotEmpty;
 
         return Container(
-          margin: const EdgeInsets.fromLTRB(12, 10, 12, 2),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          margin: EdgeInsets.fromLTRB(12, 10, 12, 2),
+          padding: EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: dark
-                  ? const [Color(0xFF251B45), Color(0xFF3B1D6E)]
-                  : const [Color(0xFF5B5BFF), Color(0xFF9B6BFF)],
+              colors: FlowColors.flowGradient.colors,
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
@@ -331,7 +328,7 @@ class _VibeRoomStripState extends State<VibeRoomStrip> {
                   ),
                 ),
               ],
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               if (!_joined)
                 FilledButton(
                   onPressed: _joining ? null : _join,

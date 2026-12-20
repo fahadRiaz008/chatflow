@@ -11,9 +11,7 @@ import 'screens/auth_screens.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await GetStorage.init();
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   Get.put(SessionController(), permanent: true);
   runApp(const ChatFlowApp());
 }
@@ -31,6 +29,8 @@ class ChatFlowApp extends StatelessWidget {
         theme: flowTheme(Brightness.light),
         darkTheme: flowTheme(Brightness.dark),
         themeMode: session.themeMode.value,
+        // colorThemeId read so Obx rebuilds whole app on picker change
+        key: ValueKey(session.colorThemeId.value),
         builder: (context, child) => AnimatedTheme(
           data: Theme.of(context),
           duration: const Duration(milliseconds: 450),

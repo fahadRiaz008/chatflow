@@ -150,7 +150,7 @@ class CallsTab extends StatelessWidget {
                         children: [
                           IconButton(
                             tooltip: 'Audio call',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.call_outlined,
                               color: FlowColors.emeraldDeep,
                             ),
@@ -158,7 +158,7 @@ class CallsTab extends StatelessWidget {
                           ),
                           IconButton(
                             tooltip: 'Video call',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.videocam_outlined,
                               color: FlowColors.emeraldDeep,
                             ),
@@ -454,11 +454,9 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
       _finish('Call ended');
     } else if (call.status == CallStatus.accepted) {
       _ringTimeout?.cancel();
-      if (_timer == null) {
-        _timer = Timer.periodic(const Duration(seconds: 1), (_) {
+      _timer ??= Timer.periodic(const Duration(seconds: 1), (_) {
           if (mounted) setState(() => _elapsed++);
         });
-      }
       if (mounted) setState(() => _phase = 'Connected');
     }
     if (mounted) setState(() {});
@@ -861,7 +859,7 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
                 child: Image.network(
                   photo,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  errorBuilder: (_, _, _) => const SizedBox.shrink(),
                 ),
               ),
             ),
@@ -982,10 +980,10 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
           color: active ? Colors.white : Colors.white24,
           shape: const CircleBorder(),
           child: InkWell(
-            customBorder: const CircleBorder(),
+            customBorder: CircleBorder(),
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsets.all(13),
+              padding: EdgeInsets.all(13),
               child: Icon(
                 icon,
                 color: active ? FlowColors.tealDark : Colors.white,

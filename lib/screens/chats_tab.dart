@@ -30,7 +30,7 @@ class _ChatsTabState extends State<ChatsTab> {
         Column(
           children: [
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 14, 10, 4),
+              padding: EdgeInsets.fromLTRB(20, 14, 10, 4),
               child: Row(
                 children: [
                   Expanded(
@@ -161,12 +161,12 @@ class _ChatsTabState extends State<ChatsTab> {
                     );
                   }
                   return ListView.builder(
-                    padding: const EdgeInsets.only(bottom: 110),
+                    padding: EdgeInsets.only(bottom: 110),
                     itemCount: chats.length + (archived.isEmpty ? 0 : 1),
                     itemBuilder: (context, i) {
                       if (archived.isNotEmpty && i == 0) {
                         return ListTile(
-                          leading: const CircleAvatar(
+                          leading: CircleAvatar(
                             backgroundColor: FlowColors.mintSoft,
                             child: Icon(
                               Icons.archive_outlined,
@@ -242,7 +242,7 @@ class ChatTile extends StatelessWidget {
 
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 3, 12, 3),
+      margin: EdgeInsets.fromLTRB(12, 3, 12, 3),
       decoration: BoxDecoration(
         color: selected
             ? FlowColors.mintSoft.withValues(alpha: dark ? 0.16 : 0.9)
@@ -298,7 +298,7 @@ class ChatTile extends StatelessWidget {
             child: Row(
               children: [
                 if (chat.lastSenderId == myUid && typing.isEmpty)
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.only(right: 4),
                     child: Icon(
                       Icons.done_all_rounded,
@@ -558,7 +558,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
           ),
           if (!widget.forCall)
             ListTile(
-              leading: const CircleAvatar(
+              leading: CircleAvatar(
                 backgroundColor: FlowColors.emerald,
                 child: Icon(Icons.group_add_rounded, color: Colors.white),
               ),
@@ -615,7 +615,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                         children: [
                           IconButton(
                             tooltip: 'Audio call',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.call_outlined,
                               color: FlowColors.emeraldDeep,
                             ),
@@ -628,7 +628,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
                           ),
                           IconButton(
                             tooltip: 'Video call',
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.videocam_outlined,
                               color: FlowColors.emeraldDeep,
                             ),
@@ -714,7 +714,7 @@ class StarredScreen extends StatelessWidget {
                   ? chat.groupName
                   : session.userOf(chat.otherUid(session.myUid)).displayName;
               return ListTile(
-                leading: const CircleAvatar(
+                leading: CircleAvatar(
                   backgroundColor: FlowColors.mintSoft,
                   child: Icon(Icons.star_rounded, color: FlowColors.amber),
                 ),
@@ -776,7 +776,7 @@ class _ChatSkeletonState extends State<_ChatSkeleton>
     final base = Theme.of(context).colorScheme.surfaceContainerHighest;
     return AnimatedBuilder(
       animation: _c,
-      builder: (_, __) => Opacity(
+      builder: (_, _) => Opacity(
         opacity: 0.45 + _c.value * 0.4,
         child: ListView.builder(
           itemCount: 8,

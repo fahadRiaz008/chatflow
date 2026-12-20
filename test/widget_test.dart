@@ -14,35 +14,55 @@ void main() {
 
     test('chat list time: today, yesterday, weekday, date', () {
       final now = DateTime(2026, 12, 20, 15, 0); // Sunday
-      expect(FlowUtils.chatListTime(DateTime(2026, 12, 20, 9, 5), now: now),
-          '9:05 AM');
-      expect(FlowUtils.chatListTime(DateTime(2026, 12, 19, 9, 5), now: now),
-          'Yesterday');
-      expect(FlowUtils.chatListTime(DateTime(2026, 12, 16, 9, 5), now: now),
-          'Wednesday');
-      expect(FlowUtils.chatListTime(DateTime(2026, 11, 2, 9, 5), now: now),
-          '02/11/2026');
+      expect(
+        FlowUtils.chatListTime(DateTime(2026, 12, 20, 9, 5), now: now),
+        '9:05 AM',
+      );
+      expect(
+        FlowUtils.chatListTime(DateTime(2026, 12, 19, 9, 5), now: now),
+        'Yesterday',
+      );
+      expect(
+        FlowUtils.chatListTime(DateTime(2026, 12, 16, 9, 5), now: now),
+        'Wednesday',
+      );
+      expect(
+        FlowUtils.chatListTime(DateTime(2026, 11, 2, 9, 5), now: now),
+        '02/11/2026',
+      );
     });
 
     test('date separator labels', () {
       final now = DateTime(2026, 12, 20);
-      expect(FlowUtils.dateSeparator(DateTime(2026, 12, 20, 8), now: now),
-          'Today');
-      expect(FlowUtils.dateSeparator(DateTime(2026, 12, 19, 8), now: now),
-          'Yesterday');
-      expect(FlowUtils.dateSeparator(DateTime(2026, 12, 1, 8), now: now),
-          '1 December 2026');
+      expect(
+        FlowUtils.dateSeparator(DateTime(2026, 12, 20, 8), now: now),
+        'Today',
+      );
+      expect(
+        FlowUtils.dateSeparator(DateTime(2026, 12, 19, 8), now: now),
+        'Yesterday',
+      );
+      expect(
+        FlowUtils.dateSeparator(DateTime(2026, 12, 1, 8), now: now),
+        '1 December 2026',
+      );
     });
 
     test('last seen respects privacy', () {
       expect(
         FlowUtils.lastSeenText(
-            online: true, lastSeen: null, privacyAllows: false),
+          online: true,
+          lastSeen: null,
+          privacyAllows: false,
+        ),
         '',
       );
       expect(
         FlowUtils.lastSeenText(
-            online: true, lastSeen: null, privacyAllows: true),
+          online: true,
+          lastSeen: null,
+          privacyAllows: true,
+        ),
         'online',
       );
     });
@@ -61,15 +81,18 @@ void main() {
 
   group('ticks', () {
     test('sent -> delivered -> read', () {
-      TickState t({bool read = false, List readBy = const [], List del = const []}) =>
-          tickState(
-            isRead: read,
-            readBy: readBy,
-            deliveredTo: del,
-            otherUid: 'other',
-            readReceiptsAllowed: true,
-            myUid: 'me',
-          );
+      TickState t({
+        bool read = false,
+        List readBy = const [],
+        List del = const [],
+      }) => tickState(
+        isRead: read,
+        readBy: readBy,
+        deliveredTo: del,
+        otherUid: 'other',
+        readReceiptsAllowed: true,
+        myUid: 'me',
+      );
       expect(t(), TickState.sent);
       expect(t(del: ['other']), TickState.delivered);
       expect(t(read: true, readBy: ['other'], del: ['other']), TickState.read);
@@ -113,11 +136,11 @@ void main() {
 
     test('ringing expiry after 60s', () {
       final now = DateTime(2026, 12, 20, 12, 2);
+      expect(isRingingExpired(DateTime(2026, 12, 20, 12, 0), now: now), isTrue);
       expect(
-          isRingingExpired(DateTime(2026, 12, 20, 12, 0), now: now), isTrue);
-      expect(
-          isRingingExpired(DateTime(2026, 12, 20, 12, 1, 30), now: now),
-          isFalse);
+        isRingingExpired(DateTime(2026, 12, 20, 12, 1, 30), now: now),
+        isFalse,
+      );
     });
   });
 
@@ -151,19 +174,22 @@ void main() {
     });
   });
 
-  testWidgets('theme + avatar + ticks render light and dark',
-      (tester) async {
+  testWidgets('theme + avatar + ticks render light and dark', (tester) async {
     for (final brightness in Brightness.values) {
-      await tester.pumpWidget(MaterialApp(
-        theme: flowTheme(brightness),
-        home: const Scaffold(
-          body: Column(children: [
-            FlowAvatar(name: 'Fahad Riaz', online: true),
-            Ticks(state: TickState.read),
-            UnreadBadge(count: 120),
-          ]),
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: flowTheme(brightness),
+          home: Scaffold(
+            body: Column(
+              children: [
+                FlowAvatar(name: 'Fahad Riaz', online: true),
+                Ticks(state: TickState.read),
+                UnreadBadge(count: 120),
+              ],
+            ),
+          ),
         ),
-      ));
+      );
       expect(find.text('FR'), findsOneWidget);
       expect(find.text('99+'), findsOneWidget);
     }
@@ -173,16 +199,18 @@ void main() {
     tester.view.physicalSize = const Size(360, 740);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(const MaterialApp(
-      home: Scaffold(
-        body: EmptyState(
-          icon: Icons.forum_outlined,
-          title: 'No chats yet',
-          subtitle: 'Start a conversation with a friend or create a group.',
-          actionLabel: 'New chat',
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: EmptyState(
+            icon: Icons.forum_outlined,
+            title: 'No chats yet',
+            subtitle: 'Start a conversation with a friend or create a group.',
+            actionLabel: 'New chat',
+          ),
         ),
       ),
-    ));
+    );
     expect(find.text('No chats yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

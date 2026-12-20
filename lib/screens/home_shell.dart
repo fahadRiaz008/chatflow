@@ -53,8 +53,8 @@ class _HomeShellState extends State<HomeShell> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: dark
-              ? const [Color(0xFF251B45), Color(0xFF3B1D6E)]
-              : const [Color(0xFF5B5BFF), Color(0xFF9B6BFF)],
+              ? [FlowThemes.current.navDark, FlowThemes.current.nav]
+              : [FlowThemes.current.nav, FlowThemes.current.primaryDeep],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
@@ -171,8 +171,8 @@ class _HomeShellState extends State<HomeShell> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: dark
-              ? const [Color(0xFF17102B), Color(0xFF251B45)]
-              : const [Color(0xFF5B5BFF), Color(0xFF9B6BFF)],
+              ? [FlowThemes.current.navDark, FlowThemes.current.nav]
+              : [FlowThemes.current.nav, FlowThemes.current.primaryDeep],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -224,7 +224,7 @@ class _HomeShellState extends State<HomeShell> {
               color: selected ? FlowColors.emeraldDeep : Colors.white,
               size: 23,
             ),
-            const SizedBox(height: 3),
+            SizedBox(height: 3),
             Text(
               label,
               style: TextStyle(
@@ -288,13 +288,11 @@ class _HomeShellState extends State<HomeShell> {
                   },
                 ),
               if (target.isGroup) ...[
-                const SizedBox(height: 10),
+                SizedBox(height: 10),
                 Container(
-                  padding: const EdgeInsets.all(14),
+                  padding: EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [Color(0xFF5B5BFF), Color(0xFF9B6BFF)],
-                    ),
+                    gradient: FlowColors.flowGradient,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Text(
@@ -372,10 +370,10 @@ class _HomeShellState extends State<HomeShell> {
               ],
             ),
             if (selected) ...[
-              const SizedBox(width: 7),
+              SizedBox(width: 7),
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   color: FlowColors.emeraldDeep,
                   fontWeight: FontWeight.w700,
                 ),

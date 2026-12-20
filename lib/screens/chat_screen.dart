@@ -518,10 +518,7 @@ class _ChatScreenState extends State<ChatScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(
-                Icons.done_all_rounded,
-                color: FlowColors.tickBlue,
-              ),
+              leading: Icon(Icons.done_all_rounded, color: FlowColors.tickBlue),
               title: const Text('Read by'),
               subtitle: Text(readNames.isEmpty ? '—' : readNames),
             ),
@@ -703,7 +700,7 @@ class _ChatScreenState extends State<ChatScreen> {
                               ),
                             ),
                             child: session.wallpaperFor(chatId) == i
-                                ? const Icon(
+                                ? Icon(
                                     Icons.check_circle_rounded,
                                     color: FlowColors.emerald,
                                   )
@@ -1258,7 +1255,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 });
                 return false;
               },
-              background: const Align(
+              background: Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
                   padding: EdgeInsets.only(left: 10),
@@ -1279,14 +1276,12 @@ class _ChatScreenState extends State<ChatScreen> {
                     left: mine ? 40 : 0,
                     right: mine ? 0 : 40,
                   ),
-                  padding: const EdgeInsets.fromLTRB(13, 9, 13, 7),
+                  padding: EdgeInsets.fromLTRB(13, 9, 13, 7),
                   decoration: BoxDecoration(
                     color: mine ? null : bubbleColor,
                     gradient: mine
                         ? LinearGradient(
-                            colors: dark
-                                ? const [Color(0xFF4A4AE0), Color(0xFF7E52D9)]
-                                : const [Color(0xFF5B5BFF), Color(0xFF9B6BFF)],
+                            colors: FlowColors.sentGradient.colors,
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           )
@@ -1456,14 +1451,12 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _quoteBox(Map<String, dynamic> reply) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      padding: const EdgeInsets.fromLTRB(9, 6, 9, 6),
+      margin: EdgeInsets.only(bottom: 6),
+      padding: EdgeInsets.fromLTRB(9, 6, 9, 6),
       decoration: BoxDecoration(
         color: Colors.black.withValues(alpha: 0.06),
         borderRadius: BorderRadius.circular(9),
-        border: const Border(
-          left: BorderSide(color: FlowColors.emerald, width: 3.5),
-        ),
+        border: Border(left: BorderSide(color: FlowColors.emerald, width: 3.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1471,7 +1464,7 @@ class _ChatScreenState extends State<ChatScreen> {
         children: [
           Text(
             (reply['senderName'] ?? '') as String,
-            style: const TextStyle(
+            style: TextStyle(
               color: FlowColors.emeraldDeep,
               fontWeight: FontWeight.w700,
               fontSize: 12.5,
@@ -1500,7 +1493,7 @@ class _ChatScreenState extends State<ChatScreen> {
               width: 260,
               height: 200,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => const SizedBox(
+              errorBuilder: (_, _, _) => const SizedBox(
                 width: 260,
                 height: 120,
                 child: Center(child: Icon(Icons.broken_image_outlined)),
@@ -1590,14 +1583,12 @@ class _ChatScreenState extends State<ChatScreen> {
         ? _editing!.text
         : FlowUtils.previewForType(_replyTo!.type, _replyTo!.text);
     return Container(
-      margin: const EdgeInsets.fromLTRB(10, 6, 10, 0),
-      padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+      margin: EdgeInsets.fromLTRB(10, 6, 10, 0),
+      padding: EdgeInsets.fromLTRB(12, 8, 6, 8),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(14),
-        border: const Border(
-          left: BorderSide(color: FlowColors.emerald, width: 4),
-        ),
+        border: Border(left: BorderSide(color: FlowColors.emerald, width: 4)),
       ),
       child: Row(
         children: [
@@ -1607,7 +1598,7 @@ class _ChatScreenState extends State<ChatScreen> {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: FlowColors.emeraldDeep,
                     fontWeight: FontWeight.w700,
                     fontSize: 13,
@@ -1813,7 +1804,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
               ),
             ),
-            const SizedBox(width: 7),
+            SizedBox(width: 7),
             Material(
               color: FlowColors.emerald,
               shape: const CircleBorder(),
@@ -1892,7 +1883,7 @@ class _TypingDotsState extends State<_TypingDots>
       ),
       child: AnimatedBuilder(
         animation: _c,
-        builder: (_, __) => Row(
+        builder: (_, _) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             for (var i = 0; i < 3; i++)
@@ -2039,7 +2030,7 @@ class _VoiceBubbleState extends State<_VoiceBubble> {
             photo: widget.senderPhoto,
             radius: 19,
           ),
-          const SizedBox(width: 4),
+          SizedBox(width: 4),
           IconButton(
             onPressed: _toggle,
             icon: Icon(
@@ -2250,7 +2241,7 @@ class _VideoViewerState extends State<_VideoViewer> {
                         child: VideoProgressIndicator(
                           _ctrl,
                           allowScrubbing: true,
-                          colors: const VideoProgressColors(
+                          colors: VideoProgressColors(
                             playedColor: FlowColors.emerald,
                           ),
                         ),
