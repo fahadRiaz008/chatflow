@@ -1764,21 +1764,47 @@ class _ChatScreenState extends State<ChatScreen> {
                                 setState(() => _showEmoji = !_showEmoji),
                           ),
                           Expanded(
-                            child: TextField(
-                              controller: textCtrl,
-                              minLines: 1,
-                              maxLines: 5,
-                              textCapitalization: TextCapitalization.sentences,
-                              decoration: InputDecoration(
-                                hintText: _pending != null
-                                    ? 'Add a caption…'
-                                    : 'Message',
-                                filled: false,
-                                border: InputBorder.none,
-                                enabledBorder: InputBorder.none,
-                                focusedBorder: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(
-                                  vertical: 13,
+                            child: Focus(
+                              onKeyEvent: (node, event) {
+                                if (event is KeyDownEvent &&
+                                    (event.logicalKey ==
+                                            LogicalKeyboardKey.enter ||
+                                        event.logicalKey ==
+                                            LogicalKeyboardKey.numpadEnter) &&
+                                    !HardwareKeyboard.instance.isShiftPressed) {
+                                  if (!_sending &&
+                                      (textCtrl.text.trim().isNotEmpty ||
+                                          _pending != null)) {
+                                    _send();
+                                  }
+                                  return KeyEventResult.handled;
+                                }
+                                return KeyEventResult.ignored;
+                              },
+                              child: TextField(
+                                controller: textCtrl,
+                                textInputAction: TextInputAction.send,
+                                onSubmitted: (_) {
+                                  if (!_sending &&
+                                      (textCtrl.text.trim().isNotEmpty ||
+                                          _pending != null))
+                                    _send();
+                                },
+                                minLines: 1,
+                                maxLines: 5,
+                                textCapitalization:
+                                    TextCapitalization.sentences,
+                                decoration: InputDecoration(
+                                  hintText: _pending != null
+                                      ? 'Add a caption…'
+                                      : 'Message',
+                                  filled: false,
+                                  border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
+                                  contentPadding: const EdgeInsets.symmetric(
+                                    vertical: 13,
+                                  ),
                                 ),
                               ),
                             ),

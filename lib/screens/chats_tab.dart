@@ -245,13 +245,17 @@ class ChatTile extends StatelessWidget {
       margin: EdgeInsets.fromLTRB(12, 3, 12, 3),
       decoration: BoxDecoration(
         color: selected
-            ? FlowColors.mintSoft.withValues(alpha: dark ? 0.16 : 0.9)
+            ? Theme.of(
+                context,
+              ).colorScheme.primary.withValues(alpha: dark ? 0.18 : 0.08)
             : Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: Theme.of(
-            context,
-          ).colorScheme.outlineVariant.withValues(alpha: 0.55),
+          color: selected
+              ? Theme.of(context).colorScheme.primary.withValues(alpha: 0.35)
+              : Theme.of(
+                  context,
+                ).colorScheme.outlineVariant.withValues(alpha: 0.55),
         ),
       ),
       child: Material(
