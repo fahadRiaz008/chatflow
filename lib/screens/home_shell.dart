@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import '../controllers/session_controller.dart';
 import '../core/theme.dart';
 import '../core/widgets.dart';
+import '../models/models.dart';
 import '../services/chat_service.dart';
 import 'calls_screens.dart';
 import 'chat_screen.dart';
@@ -23,9 +24,9 @@ class _HomeShellState extends State<HomeShell> {
 
   static const tabs = [
     (Icons.chat_bubble_outline_rounded, Icons.chat_bubble_rounded, 'Chats'),
-    (Icons.donut_large_outlined, Icons.donut_large_rounded, 'Updates'),
+    (Icons.donut_large_outlined, Icons.donut_large_rounded, 'Status'),
     (Icons.call_outlined, Icons.call_rounded, 'Calls'),
-    (Icons.settings_outlined, Icons.settings_rounded, 'Settings'),
+    (Icons.person_outline_rounded, Icons.person_rounded, 'You'),
   ];
 
   Widget _tabBody() {
@@ -52,8 +53,8 @@ class _HomeShellState extends State<HomeShell> {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: dark
-              ? const [Color(0xFF232442), Color(0xFF2E1065)]
-              : const [Color(0xFF4F46E5), Color(0xFF7C3AED)],
+              ? const [Color(0xFF251B45), Color(0xFF3B1D6E)]
+              : const [Color(0xFF5B5BFF), Color(0xFF9B6BFF)],
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
         ),
@@ -99,11 +100,33 @@ class _HomeShellState extends State<HomeShell> {
 
     if (!wide) return leftPane;
 
-    // WhatsApp-Web style two-pane layout.
+    // Web: slim icon rail + list pane + chat pane (+ right panel when
+    // there is room) — deliberately not a WhatsApp-Web clone.
+    final listPane = Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 320),
+          switchInCurve: Curves.easeOutCubic,
+          transitionBuilder: (child, anim) => FadeTransition(
+            opacity: anim,
+            child: SlideTransition(
+              position: Tween(
+                begin: const Offset(0, 0.035),
+                end: Offset.zero,
+              ).animate(anim),
+              child: child,
+            ),
+          ),
+          child: KeyedSubtree(key: ValueKey(index), child: _tabBody()),
+        ),
+      ),
+    );
     return Scaffold(
       body: Row(
         children: [
-          SizedBox(width: 400, child: leftPane),
+          _iconRail(dark),
+          SizedBox(width: 380, child: listPane),
           VerticalDivider(
             width: 1,
             color: Theme.of(context).colorScheme.outlineVariant,
@@ -131,7 +154,158 @@ class _HomeShellState extends State<HomeShell> {
               );
             }),
           ),
+          if (MediaQuery.sizeOf(context).width >= 1440)
+            Obx(() {
+              final target = session.selectedChat.value;
+              if (target == null) return const SizedBox.shrink();
+              return _rightPanel(target);
+            }),
         ],
+      ),
+    );
+  }
+
+  Widget _iconRail(bool dark) {
+    return Container(
+      width: 78,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: dark
+              ? const [Color(0xFF17102B), Color(0xFF251B45)]
+              : const [Color(0xFF5B5BFF), Color(0xFF9B6BFF)],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+        ),
+      ),
+      child: SafeArea(
+        child: Column(
+          children: [
+            const SizedBox(height: 18),
+            const Icon(Icons.forum_rounded, color: Colors.white, size: 30),
+            const SizedBox(height: 26),
+            for (var i = 0; i < tabs.length; i++) ...[
+              _railItem(i, tabs[i].$1, tabs[i].$2, tabs[i].$3),
+              const SizedBox(height: 10),
+            ],
+            const Spacer(),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: FlowAvatar(
+                name: session.myName,
+                photo: session.myPhoto,
+                radius: 19,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _railItem(int i, IconData icon, IconData activeIcon, String label) {
+    final selected = index == i;
+    return InkWell(
+      borderRadius: BorderRadius.circular(18),
+      onTap: () => setState(() => index = i),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 260),
+        curve: Curves.easeOutCubic,
+        width: 60,
+        padding: const EdgeInsets.symmetric(vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? Colors.white : Colors.transparent,
+          borderRadius: BorderRadius.circular(18),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              selected ? activeIcon : icon,
+              color: selected ? FlowColors.emeraldDeep : Colors.white,
+              size: 23,
+            ),
+            const SizedBox(height: 3),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700,
+                color: selected ? FlowColors.emeraldDeep : Colors.white,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// Contextual right panel (very wide web): members of the open chat.
+  Widget _rightPanel(ChatTarget target) {
+    return Container(
+      width: 300,
+      decoration: BoxDecoration(
+        color: Theme.of(context).colorScheme.surface,
+        border: Border(
+          left: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+        ),
+      ),
+      child: StreamBuilder(
+        stream: ChatService.chatDoc(target.chatId).snapshots(),
+        builder: (context, snap) {
+          final data = snap.data?.data() ?? const <String, dynamic>{};
+          final participants = List<String>.from(
+            data['participants'] as List? ?? const [],
+          );
+          return ListView(
+            padding: const EdgeInsets.all(18),
+            children: [
+              Text(
+                target.isGroup ? 'Group members' : 'About',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(height: 14),
+              for (final uid in participants)
+                Builder(
+                  builder: (_) {
+                    final u = session.userOf(uid);
+                    return ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: FlowAvatar(
+                        name: u.displayName,
+                        photo: u.photo,
+                        radius: 19,
+                        online: u.online,
+                      ),
+                      title: Text(
+                        uid == session.myUid ? 'You' : u.displayName,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                      subtitle: Text(u.online ? 'online' : 'offline'),
+                    );
+                  },
+                ),
+              if (target.isGroup) ...[
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFF5B5BFF), Color(0xFF9B6BFF)],
+                    ),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: const Text(
+                    'Vibe Room is at the top of this group — drop in and talk, no ringing.',
+                    style: TextStyle(color: Colors.white, height: 1.35),
+                  ),
+                ),
+              ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -153,7 +327,7 @@ class _HomeShellState extends State<HomeShell> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
               decoration: BoxDecoration(
-                color: const Color(0xFF8B5CF6),
+                color: FlowColors.coral,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Text(

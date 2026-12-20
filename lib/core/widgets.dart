@@ -286,7 +286,7 @@ class UnreadBadge extends StatelessWidget {
       constraints: const BoxConstraints(minWidth: 21),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
-        color: muted ? const Color(0xFF9A9AB0) : const Color(0xFF8B5CF6),
+        color: muted ? const Color(0xFF9A9AB0) : FlowColors.coral,
         borderRadius: BorderRadius.circular(11),
       ),
       child: Text(count > 99 ? '99+' : '$count',

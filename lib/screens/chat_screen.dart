@@ -21,6 +21,7 @@ import '../services/chat_service.dart';
 import '../services/cloudinary_service.dart';
 import 'calls_screens.dart';
 import 'group_screens.dart';
+import 'vibe_room.dart';
 
 /// Open a chat: embedded in the right pane on wide screens, pushed on mobile.
 void openChat(BuildContext context, ChatTarget target) {
@@ -923,6 +924,8 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             child: Column(
               children: [
+                if (widget.target.isGroup)
+                  VibeRoomStrip(chatId: chatId, groupName: title),
                 Expanded(child: _messageList(other)),
                 if (blockedOther)
                   _blockedBar(other!)
@@ -1071,6 +1074,13 @@ class _ChatScreenState extends State<ChatScreen> {
                 (next.time != null &&
                     msg.time != null &&
                     next.time!.difference(msg.time!).inMinutes > 5);
+            final firstInGroup =
+                prev == null ||
+                prev.senderId != msg.senderId ||
+                showDate ||
+                (prev.time != null &&
+                    msg.time != null &&
+                    msg.time!.difference(prev.time!).inMinutes > 5);
             return Column(
               children: [
                 if (showDate)
@@ -1100,7 +1110,12 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                     ),
                   ),
-                _bubble(msg, other, lastInGroup: lastInGroup),
+                _bubble(
+                  msg,
+                  other,
+                  lastInGroup: lastInGroup,
+                  firstInGroup: firstInGroup,
+                ),
               ],
             );
           },
@@ -1109,12 +1124,17 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _bubble(Message msg, AppUser? other, {bool lastInGroup = true}) {
+  Widget _bubble(
+    Message msg,
+    AppUser? other, {
+    bool lastInGroup = true,
+    bool firstInGroup = true,
+  }) {
     final mine = msg.senderId == myUid;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final bubbleColor = mine
-        ? (dark ? const Color(0xFF4338CA) : FlowColors.mint)
-        : Theme.of(context).colorScheme.surface;
+    final bubbleColor = Theme.of(
+      context,
+    ).colorScheme.surface.withValues(alpha: dark ? 0.72 : 0.82);
     final highlighted =
         _searchQuery.isNotEmpty &&
         msg.text.toLowerCase().contains(_searchQuery);
@@ -1141,7 +1161,7 @@ class _ChatScreenState extends State<ChatScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (widget.target.isGroup && !mine)
+          if (widget.target.isGroup && !mine && firstInGroup)
             Padding(
               padding: const EdgeInsets.only(bottom: 3),
               child: Text(
@@ -1206,149 +1226,193 @@ class _ChatScreenState extends State<ChatScreen> {
     return Align(
       key: key,
       alignment: mine ? Alignment.centerRight : Alignment.centerLeft,
-      child: Dismissible(
-        key: ValueKey('swipe_${msg.id}'),
-        direction: DismissDirection.startToEnd,
-        confirmDismiss: (_) async {
-          HapticFeedback.mediumImpact();
-          setState(() {
-            _replyTo = msg;
-            _editing = null;
-          });
-          return false;
-        },
-        background: const Align(
-          alignment: Alignment.centerLeft,
-          child: Padding(
-            padding: EdgeInsets.only(left: 10),
-            child: Icon(Icons.reply_rounded, color: FlowColors.emerald),
-          ),
-        ),
-        child: GestureDetector(
-          onLongPress: () => _messageActions(msg),
-          child: Container(
-            constraints: BoxConstraints(
-              maxWidth: MediaQuery.sizeOf(context).width * 0.78 > 520
-                  ? 520
-                  : MediaQuery.sizeOf(context).width * 0.78,
-            ),
-            margin: EdgeInsets.only(
-              top: 2,
-              bottom: reactions.isEmpty ? (lastInGroup ? 5 : 1.5) : 12,
-              left: mine ? 40 : 0,
-              right: mine ? 0 : 40,
-            ),
-            padding: const EdgeInsets.fromLTRB(13, 9, 13, 7),
-            decoration: BoxDecoration(
-              color: mine ? null : bubbleColor,
-              gradient: mine
-                  ? LinearGradient(
-                      colors: dark
-                          ? const [Color(0xFF4F46E5), Color(0xFF4338CA)]
-                          : const [Color(0xFFE3E6FF), Color(0xFFD8D2FF)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          if (widget.target.isGroup && !mine) ...[
+            SizedBox(
+              width: 32,
+              child: lastInGroup
+                  ? Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: FlowAvatar(
+                        name: session.userOf(msg.senderId).displayName,
+                        photo: session.userOf(msg.senderId).photo,
+                        radius: 14,
+                      ),
                     )
                   : null,
-              borderRadius: BorderRadius.only(
-                topLeft: const Radius.circular(20),
-                topRight: const Radius.circular(20),
-                bottomLeft: Radius.circular(mine || !lastInGroup ? 20 : 6),
-                bottomRight: Radius.circular(!mine || !lastInGroup ? 20 : 6),
-              ),
-              border: highlighted
-                  ? Border.all(color: FlowColors.amber, width: 2)
-                  : null,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.07),
-                  blurRadius: 5,
-                  offset: const Offset(0, 1.5),
-                ),
-              ],
             ),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    content,
-                    const SizedBox(height: 3),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        if (msg.starredBy(myUid))
-                          const Padding(
-                            padding: EdgeInsets.only(right: 4),
-                            child: Icon(
-                              Icons.star_rounded,
-                              size: 13,
-                              color: FlowColors.muted,
-                            ),
+            const SizedBox(width: 4),
+          ],
+          Flexible(
+            child: Dismissible(
+              key: ValueKey('swipe_${msg.id}'),
+              direction: DismissDirection.startToEnd,
+              confirmDismiss: (_) async {
+                HapticFeedback.mediumImpact();
+                setState(() {
+                  _replyTo = msg;
+                  _editing = null;
+                });
+                return false;
+              },
+              background: const Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(left: 10),
+                  child: Icon(Icons.reply_rounded, color: FlowColors.emerald),
+                ),
+              ),
+              child: GestureDetector(
+                onLongPress: () => _messageActions(msg),
+                child: Container(
+                  constraints: BoxConstraints(
+                    maxWidth: MediaQuery.sizeOf(context).width * 0.78 > 520
+                        ? 520
+                        : MediaQuery.sizeOf(context).width * 0.78,
+                  ),
+                  margin: EdgeInsets.only(
+                    top: 2,
+                    bottom: reactions.isEmpty ? (lastInGroup ? 5 : 1.5) : 12,
+                    left: mine ? 40 : 0,
+                    right: mine ? 0 : 40,
+                  ),
+                  padding: const EdgeInsets.fromLTRB(13, 9, 13, 7),
+                  decoration: BoxDecoration(
+                    color: mine ? null : bubbleColor,
+                    gradient: mine
+                        ? LinearGradient(
+                            colors: dark
+                                ? const [Color(0xFF4A4AE0), Color(0xFF7E52D9)]
+                                : const [Color(0xFF5B5BFF), Color(0xFF9B6BFF)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          )
+                        : null,
+                    borderRadius: BorderRadius.only(
+                      topLeft: Radius.circular(!mine && !firstInGroup ? 8 : 22),
+                      topRight: Radius.circular(mine && !firstInGroup ? 8 : 22),
+                      bottomLeft: Radius.circular(
+                        mine || !lastInGroup ? 22 : 6,
+                      ),
+                      bottomRight: Radius.circular(
+                        !mine || !lastInGroup ? 22 : 6,
+                      ),
+                    ),
+                    border: highlighted
+                        ? Border.all(color: FlowColors.amber, width: 2)
+                        : mine
+                        ? null
+                        : Border.all(
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.outlineVariant.withValues(alpha: 0.7),
                           ),
-                        if (msg.edited && !msg.deletedForEveryone)
-                          const Padding(
-                            padding: EdgeInsets.only(right: 4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.07),
+                        blurRadius: 5,
+                        offset: const Offset(0, 1.5),
+                      ),
+                    ],
+                  ),
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          DefaultTextStyle.merge(
+                            style: TextStyle(
+                              color: mine
+                                  ? Colors.white
+                                  : Theme.of(context).colorScheme.onSurface,
+                            ),
+                            child: content,
+                          ),
+                          if (lastInGroup) const SizedBox(height: 3),
+                          if (lastInGroup)
+                            Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                if (msg.starredBy(myUid))
+                                  const Padding(
+                                    padding: EdgeInsets.only(right: 4),
+                                    child: Icon(
+                                      Icons.star_rounded,
+                                      size: 13,
+                                      color: FlowColors.muted,
+                                    ),
+                                  ),
+                                if (msg.edited && !msg.deletedForEveryone)
+                                  const Padding(
+                                    padding: EdgeInsets.only(right: 4),
+                                    child: Text(
+                                      'edited',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: FlowColors.muted,
+                                      ),
+                                    ),
+                                  ),
+                                Text(
+                                  msg.time == null
+                                      ? ''
+                                      : FlowUtils.timeOfDay(msg.time!),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: mine
+                                        ? Colors.white.withValues(alpha: 0.85)
+                                        : FlowColors.muted,
+                                  ),
+                                ),
+                                if (tick != null) ...[
+                                  const SizedBox(width: 4),
+                                  Ticks(state: tick, size: 14),
+                                ],
+                              ],
+                            ),
+                        ],
+                      ),
+                      if (reactions.isNotEmpty)
+                        Positioned(
+                          bottom: -18,
+                          right: mine ? 0 : null,
+                          left: mine ? null : 0,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 7,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: Theme.of(context).colorScheme.surface,
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.12),
+                                  blurRadius: 5,
+                                ),
+                              ],
+                            ),
                             child: Text(
-                              'edited',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: FlowColors.muted,
-                              ),
+                              reactions.toSet().join(' ') +
+                                  (reactions.length > 1
+                                      ? ' ${reactions.length}'
+                                      : ''),
+                              style: const TextStyle(fontSize: 12.5),
                             ),
-                          ),
-                        Text(
-                          msg.time == null
-                              ? ''
-                              : FlowUtils.timeOfDay(msg.time!),
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: FlowColors.muted,
                           ),
                         ),
-                        if (tick != null) ...[
-                          const SizedBox(width: 4),
-                          Ticks(state: tick, size: 14),
-                        ],
-                      ],
-                    ),
-                  ],
-                ),
-                if (reactions.isNotEmpty)
-                  Positioned(
-                    bottom: -18,
-                    right: mine ? 0 : null,
-                    left: mine ? null : 0,
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 7,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.surface,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.12),
-                            blurRadius: 5,
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        reactions.toSet().join(' ') +
-                            (reactions.length > 1
-                                ? ' ${reactions.length}'
-                                : ''),
-                        style: const TextStyle(fontSize: 12.5),
-                      ),
-                    ),
+                    ],
                   ),
-              ],
+                ),
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1981,39 +2045,72 @@ class _VoiceBubbleState extends State<_VoiceBubble> {
             icon: Icon(
               _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
               size: 30,
-              color: FlowColors.emeraldDeep,
+              color: widget.mine ? Colors.white : FlowColors.emeraldDeep,
             ),
           ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SliderTheme(
-                  data: SliderTheme.of(context).copyWith(
-                    trackHeight: 3.4,
-                    thumbShape: const RoundSliderThumbShape(
-                      enabledThumbRadius: 6,
-                    ),
-                    overlayShape: SliderComponentShape.noOverlay,
-                    activeTrackColor: FlowColors.emerald,
-                    inactiveTrackColor: Colors.black26,
-                  ),
-                  child: Slider(
-                    value: progress,
-                    onChanged: total == 0
-                        ? null
-                        : (v) => _player.seek(
-                            Duration(milliseconds: (v * total).round()),
+                // Waveform is the bubble: bars tint by playback progress,
+                // tap to seek. Speed chip sits inside the bubble below.
+                GestureDetector(
+                  onTapDown: total == 0
+                      ? null
+                      : (d) {
+                          final box = context.findRenderObject() as RenderBox?;
+                          final w = box?.size.width ?? 238;
+                          final frac = (d.localPosition.dx / (w - 90)).clamp(
+                            0.0,
+                            1.0,
+                          );
+                          _player.seek(
+                            Duration(milliseconds: (frac * total).round()),
+                          );
+                        },
+                  child: SizedBox(
+                    height: 34,
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < 28; i++)
+                          Expanded(
+                            child: Container(
+                              margin: const EdgeInsets.symmetric(
+                                horizontal: 1.1,
+                              ),
+                              height:
+                                  7 +
+                                  20 *
+                                      ((i * 37 % 11) / 10) *
+                                      (i % 5 == 0 ? 0.55 : 1.0),
+                              decoration: BoxDecoration(
+                                color: (i / 28) <= progress
+                                    ? (widget.mine
+                                          ? Colors.white
+                                          : FlowColors.emerald)
+                                    : (widget.mine
+                                          ? Colors.white38
+                                          : FlowColors.violet.withValues(
+                                              alpha: 0.35,
+                                            )),
+                                borderRadius: BorderRadius.circular(3),
+                              ),
+                            ),
                           ),
+                      ],
+                    ),
                   ),
                 ),
                 Row(
                   children: [
                     Text(
                       label,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
-                        color: FlowColors.muted,
+                        color: widget.mine
+                            ? Colors.white.withValues(alpha: 0.85)
+                            : FlowColors.muted,
                       ),
                     ),
                     const Spacer(),
@@ -2032,15 +2129,19 @@ class _VoiceBubbleState extends State<_VoiceBubble> {
                           vertical: 2,
                         ),
                         decoration: BoxDecoration(
-                          color: FlowColors.emerald.withValues(alpha: 0.16),
+                          color: widget.mine
+                              ? Colors.white24
+                              : FlowColors.emerald.withValues(alpha: 0.16),
                           borderRadius: BorderRadius.circular(9),
                         ),
                         child: Text(
                           '${_speed}x',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w800,
-                            color: FlowColors.emeraldDeep,
+                            color: widget.mine
+                                ? Colors.white
+                                : FlowColors.emeraldDeep,
                           ),
                         ),
                       ),

@@ -5,24 +5,24 @@ import 'package:flutter/material.dart';
 /// from WhatsApp's teal/green look. (Field names kept for compatibility:
 /// emerald = primary indigo, mint = own-bubble lavender, etc.)
 class FlowColors {
-  static const emerald = Color(0xFF6366F1);
-  static const emeraldDeep = Color(0xFF4F46E5);
-  static const tealDark = Color(0xFF1E1B4B);
-  static const mint = Color(0xFFE0E7FF);
-  static const mintSoft = Color(0xFFEEF2FF);
-  static const warmCanvas = Color(0xFFEEF0FA);
-  static const warmCanvasDark = Color(0xFF0F1020);
+  static const emerald = Color(0xFF5B5BFF);
+  static const emeraldDeep = Color(0xFF4A3AFF);
+  static const tealDark = Color(0xFF0F0B1F);
+  static const mint = Color(0xFFE9E4FF);
+  static const mintSoft = Color(0xFFF6F4FF);
+  static const warmCanvas = Color(0xFFF6F4FF);
+  static const warmCanvasDark = Color(0xFF0F0B1F);
   static const ink = Color(0xFF17172B);
   static const inkSoft = Color(0xFF45455E);
   static const muted = Color(0xFF71708A);
   static const tickBlue = Color(0xFF8B5CF6);
   static const danger = Color(0xFFE5484D);
   static const amber = Color(0xFFF5A623);
-  static const violet = Color(0xFF7C5CFC);
-  static const coral = Color(0xFFFF6B6B);
+  static const violet = Color(0xFF9B6BFF);
+  static const coral = Color(0xFFFF8A7A);
 
   static const flowGradient = LinearGradient(
-    colors: [Color(0xFF818CF8), Color(0xFF4F46E5), Color(0xFF8B5CF6)],
+    colors: [Color(0xFF5B5BFF), Color(0xFF9B6BFF)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -57,14 +57,14 @@ ThemeData flowTheme(Brightness brightness) {
         primary: FlowColors.emerald,
         onPrimary: Colors.white,
         secondary: FlowColors.emeraldDeep,
-        surface: dark ? const Color(0xFF17172B) : Colors.white,
+        surface: dark ? const Color(0xFF1B1433) : Colors.white,
         onSurface: dark ? const Color(0xFFECECF7) : FlowColors.ink,
         surfaceContainerHighest: dark
-            ? const Color(0xFF232442)
-            : const Color(0xFFEEF0FA),
+            ? const Color(0xFF251B45)
+            : const Color(0xFFF1ECFF),
         outlineVariant: dark
-            ? const Color(0xFF32335A)
-            : const Color(0xFFE2E4F5),
+            ? const Color(0xFF3A2C66)
+            : const Color(0xFFE4DCFF),
         error: FlowColors.danger,
       );
   return ThemeData(
@@ -72,9 +72,9 @@ ThemeData flowTheme(Brightness brightness) {
     colorScheme: scheme,
     scaffoldBackgroundColor: dark
         ? FlowColors.warmCanvasDark
-        : const Color(0xFFF5F6FC),
+        : FlowColors.warmCanvas,
     appBarTheme: AppBarTheme(
-      backgroundColor: dark ? const Color(0xFF232442) : Colors.white,
+      backgroundColor: dark ? const Color(0xFF17102B) : const Color(0xFFF6F4FF),
       foregroundColor: scheme.onSurface,
       elevation: 0,
       scrolledUnderElevation: 0.5,
@@ -118,6 +118,10 @@ ThemeData flowTheme(Brightness brightness) {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
       ),
+    ),
+    floatingActionButtonTheme: const FloatingActionButtonThemeData(
+      backgroundColor: FlowColors.emerald,
+      foregroundColor: Colors.white,
     ),
     chipTheme: ChipThemeData(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -182,8 +186,8 @@ class Wallpapers {
         return const [Color(0xFF0F1020), Color(0xFF1B1B45)];
       default:
         return dark
-            ? const [Color(0xFF0F1020), Color(0xFF141433)]
-            : const [Color(0xFFEEF0FA), Color(0xFFE4E7F8)];
+            ? const [Color(0xFF0F0B1F), Color(0xFF1B1433)]
+            : const [Color(0xFFF6F4FF), Color(0xFFEEE8FF)];
     }
   }
 }

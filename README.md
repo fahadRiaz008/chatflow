@@ -44,7 +44,7 @@ media uploads on web simply show their in-app setup message.
 - **In-chat search** with highlight and jump between matches
 - Date separators, grouped consecutive messages, gradient sent bubbles
 - Attachments: camera, gallery, video, documents (with caption + preview)
-- **Voice notes**: record, playback with progress + seek and 1x/1.5x/2x speed
+- **Voice notes**: record, waveform bubble tinted by playback progress, tap-to-seek and 1x/1.5x/2x speed chip inside the bubble
 - Emoji picker, per-chat **wallpaper** (preset gradients), block/unblock,
   clear chat, view contact / group info
 
@@ -52,6 +52,12 @@ media uploads on web simply show their in-app setup message.
 - Text status (coloured background) and photo status, 24-hour expiry
 - Status rings, full-screen viewer with progress bars, view counts,
   delete own status
+
+**Vibe Rooms (signature)**
+- Every group has a persistent **drop-in voice room** strip at the top of
+  the chat: see who is inside (live avatars, coral glow on the active
+  speaker), tap **Join** and talk — no ringing, no call ceremony — mute or
+  leave any time. Presence via Firestore, voice via LiveKit.
 
 **Calls (LiveKit)**
 - 1-to-1 and **group audio/video calls** from chat header, contacts, group
