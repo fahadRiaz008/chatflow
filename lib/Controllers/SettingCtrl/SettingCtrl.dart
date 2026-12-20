@@ -1,20 +1,3 @@
-import 'package:chatflow/views/LoginScreen/LoginScreen.dart';
-import 'package:firebase_auth/firebase_auth.dart';
-import 'package:get/get.dart';
-import 'package:get_storage/get_storage.dart';
-
-class Settingctrl extends GetxController {
-  FirebaseAuth auth = FirebaseAuth.instance;
-  final box = GetStorage();
-
-  Future<void> logout() async {
-    try {
-      await auth.signOut().then((v) {
-        Get.offAll(Loginscreen());
-        box.erase();
-      });
-    } catch (e) {
-      Get.snackbar('Error', '$e');
-    }
-  }
-}
+// Removed in ChatFlow v2.0.0 — this legacy file is no longer used.
+// The app now lives in lib/core, lib/models, lib/services,
+// lib/controllers and lib/screens. Safe to delete this file.

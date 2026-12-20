@@ -1,0 +1,84 @@
+rules_version = '2';
+
+// ChatFlow Firestore rules.
+// Deploy: Firebase Console -> Firestore Database -> Rules -> paste -> Publish.
+// (Or: firebase deploy --only firestore:rules)
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // User profiles: any signed-in user can read (contact list, presence);
+    // only the owner can write their own profile.
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isSelf(uid);
+      allow delete: if false;
+
+      match /blockedUsers/{blockedUid} {
+        allow read, write: if isSelf(uid);
+      }
+    }
+
+    // Chats (direct + groups): members only.
+    match /chats/{chatId} {
+      function isMember() {
+        return signedIn() && request.auth.uid in resource.data.participants;
+      }
+      function willBeMember() {
+        return signedIn() && request.auth.uid in request.resource.data.participants;
+      }
+
+      allow read: if isMember();
+      allow create: if willBeMember();
+      // Members can update (last message, typing, pin/archive/mute,
+      // group edits, joining/leaving is handled by member updates).
+      allow update: if isMember() || willBeMember();
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        function chatMembers() {
+          return get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        }
+        allow read: if signedIn() && request.auth.uid in chatMembers();
+        allow create: if signedIn()
+          && request.auth.uid in chatMembers()
+          && request.resource.data.senderId == request.auth.uid;
+        // Members update for read/delivered ticks, reactions, stars,
+        // delete-for-me; sender-only fields are enforced in the app.
+        allow update: if signedIn() && request.auth.uid in chatMembers();
+        allow delete: if false;
+      }
+    }
+
+    // Status updates (24h): signed-in users read; owner writes/deletes;
+    // viewers may add themselves to the viewers list.
+    match /status/{statusId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.uid == request.auth.uid;
+      allow update: if signedIn()
+        && (resource.data.uid == request.auth.uid
+            || request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['viewers']));
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Call signalling: participants only.
+    match /calls/{callId} {
+      allow read: if signedIn()
+        && request.auth.uid in resource.data.participants;
+      allow create: if signedIn()
+        && request.resource.data.callerId == request.auth.uid
+        && request.auth.uid in request.resource.data.participants;
+      allow update: if signedIn()
+        && request.auth.uid in resource.data.participants;
+      allow delete: if false;
+    }
+  }
+}

@@ -1,11 +1,11 @@
 {
-    "name": "chatflow",
-    "short_name": "chatflow",
+    "name": "ChatFlow",
+    "short_name": "ChatFlow",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "ChatFlow — real-time messaging, groups, status and LiveKit calls.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
