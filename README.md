@@ -9,6 +9,25 @@ layout on wide screens.
 
 > Screenshots: _add phone + web screenshots here after the first device run._
 
+## 🌐 Live Demo
+
+**https://chatflow-cbcb1.web.app**
+
+The web build auto-deploys to Firebase Hosting on every push to `main`
+(`.github/workflows/firebase-hosting-merge.yml`). Required GitHub Actions
+secrets (Settings → Secrets and variables → Actions; values are never
+committed to this repo):
+
+| Secret | Purpose |
+|---|---|
+| `FIREBASE_SERVICE_ACCOUNT_CHATFLOW_CBCB1` | **Required** — Firebase service account JSON used by the deploy action |
+| `LIVEKIT_TOKEN_SERVER_ID` | Optional — enables audio/video calls on web (development token server) |
+| `CLOUDINARY_CLOUD_NAME` | Optional — enables media uploads on web |
+| `CLOUDINARY_UPLOAD_PRESET` | Optional — unsigned Cloudinary upload preset for media |
+
+Without the optional secrets the site still builds and deploys; calls and
+media uploads on web simply show their in-app setup message.
+
 ## ✨ Features
 
 **Chats**
