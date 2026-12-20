@@ -1,13 +1,26 @@
-/// Build-time configuration. Secrets are NEVER committed: pass values with
-/// --dart-define when running/building, e.g.
+/// Build-time configuration.
+///
+/// Cloudinary cloud name + unsigned upload preset are public client
+/// values (safe to ship, no API secret), so they are embedded as
+/// defaults and media upload works out of the box. They can still be
+/// overridden at build time:
 /// flutter run --dart-define=CLOUDINARY_CLOUD_NAME=xxx
 ///             --dart-define=CLOUDINARY_UPLOAD_PRESET=chatflow_unsigned
 ///             --dart-define=LIVEKIT_TOKEN_SERVER_ID=xxxx
 class AppConfig {
-  static const cloudinaryCloudName =
+  static const _cloudinaryCloudNameEnv =
       String.fromEnvironment('CLOUDINARY_CLOUD_NAME');
-  static const cloudinaryUploadPreset =
+  static const _cloudinaryUploadPresetEnv =
       String.fromEnvironment('CLOUDINARY_UPLOAD_PRESET');
+
+  /// Empty --dart-define values (e.g. unset CI secrets) fall back to
+  /// the embedded public defaults instead of disabling uploads.
+  static String get cloudinaryCloudName =>
+      _cloudinaryCloudNameEnv.isEmpty ? 'jfjrlmke' : _cloudinaryCloudNameEnv;
+
+  static String get cloudinaryUploadPreset => _cloudinaryUploadPresetEnv.isEmpty
+      ? 'chatflow_unsigned'
+      : _cloudinaryUploadPresetEnv;
 
   /// LiveKit Cloud development token server id (testing only).
   static const livekitTokenServerId =
@@ -24,10 +37,7 @@ class AppConfig {
       livekitTokenServerId.isNotEmpty || livekitTokenEndpoint.isNotEmpty;
 
   static const cloudinarySetupHint =
-      'Media upload is not configured yet. Run the app with '
-      '--dart-define=CLOUDINARY_CLOUD_NAME=... and '
-      '--dart-define=CLOUDINARY_UPLOAD_PRESET=... (unsigned preset). '
-      'See README setup steps.';
+      'Media upload failed. Check your connection and try again.';
 
   static const livekitSetupHint =
       'Calls are not configured yet. Create a LiveKit Cloud project, enable '
