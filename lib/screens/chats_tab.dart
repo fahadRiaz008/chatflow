@@ -97,8 +97,9 @@ class _ChatsTabState extends State<ChatsTab> {
                         tooltip: 'More',
                         padding: const EdgeInsets.all(12),
                         child: const Icon(
-                          Icons.more_vert_rounded,
+                          Icons.more_vert,
                           color: Colors.white,
+                          size: 24,
                         ),
                         onSelected: (v) {
                           switch (v) {
