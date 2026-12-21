@@ -440,7 +440,7 @@ class _TicksPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     // WhatsApp colours: grey until read, then bright blue.
-    paint.color = read ? const Color(0xFF53BDEB) : const Color(0xFF8696A0);
+    paint.color = read ? const Color(0xFF53BDEB) : const Color(0xFFB3C2C9);
 
     void tick(double left) {
       final path = Path()
