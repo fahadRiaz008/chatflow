@@ -84,6 +84,8 @@ class ChatService {
     int durationSec = 0,
     Map<String, dynamic>? replyTo,
     bool forwarded = false,
+    Map<String, dynamic>? extra,
+    int disappearHours = 0,
   }) async {
     final ref = messages(target.chatId).doc();
     final others = participants.where((p) => p != myUid).toList();
@@ -109,6 +111,11 @@ class ChatService {
       'deletedForEveryone': false,
       'starredBy': <String>[],
       'forwarded': forwarded,
+      if (disappearHours > 0)
+        'expiresAt': Timestamp.fromDate(
+          DateTime.now().add(Duration(hours: disappearHours)),
+        ),
+      ...?extra,
     });
     final preview = FlowUtils.previewForType(type, text);
     await chatDoc(target.chatId).set({
@@ -129,16 +136,16 @@ class ChatService {
   }
 
   static Future<void> markChatRead(String chatId) async {
-    await chatDoc(chatId)
-        .set({'unreadCounts.$myUid': 0}, SetOptions(merge: true));
+    await chatDoc(
+      chatId,
+    ).set({'unreadCounts.$myUid': 0}, SetOptions(merge: true));
     // Latest incoming messages I have not read yet. (Querying only
     // isRead == false broke group chats: the first reader flipped
     // isRead, so later readers never added themselves to readBy and
     // the sender's blue ticks never completed.)
-    final q = await messages(chatId)
-        .orderBy('time', descending: true)
-        .limit(300)
-        .get();
+    final q = await messages(
+      chatId,
+    ).orderBy('time', descending: true).limit(300).get();
     final batch = db.batch();
     var dirty = false;
     for (final d in q.docs) {
@@ -162,10 +169,9 @@ class ChatService {
   static Future<void> markDelivered(ChatSummary chat) async {
     if (chat.lastSenderId.isEmpty || chat.lastSenderId == myUid) return;
     try {
-      final q = await messages(chat.chatId)
-          .orderBy('time', descending: true)
-          .limit(100)
-          .get();
+      final q = await messages(
+        chat.chatId,
+      ).orderBy('time', descending: true).limit(100).get();
       final batch = db.batch();
       var dirty = false;
       for (final d in q.docs) {
@@ -211,8 +217,9 @@ class ChatService {
   }
 
   static Future<void> markChatUnread(String chatId) async {
-    await chatDoc(chatId)
-        .set({'unreadCounts.$myUid': 1}, SetOptions(merge: true));
+    await chatDoc(
+      chatId,
+    ).set({'unreadCounts.$myUid': 1}, SetOptions(merge: true));
   }
 
   static Future<void> clearChat(String chatId) async {
@@ -224,15 +231,16 @@ class ChatService {
       });
     }
     await batch.commit();
-    await chatDoc(chatId)
-        .set({'unreadCounts.$myUid': 0}, SetOptions(merge: true));
+    await chatDoc(
+      chatId,
+    ).set({'unreadCounts.$myUid': 0}, SetOptions(merge: true));
   }
 
   // ---- message actions ----
   static Future<void> react(String chatId, String msgId, String? emoji) async {
-    await messages(chatId)
-        .doc(msgId)
-        .update({'reactions.$myUid': emoji ?? FieldValue.delete()});
+    await messages(
+      chatId,
+    ).doc(msgId).update({'reactions.$myUid': emoji ?? FieldValue.delete()});
   }
 
   static Future<void> editMessage(
@@ -250,9 +258,11 @@ class ChatService {
   }
 
   static Future<void> deleteForEveryone(String chatId, String msgId) async {
-    await messages(chatId)
-        .doc(msgId)
-        .update({'deletedForEveryone': true, 'text': '', 'fileUrl': ''});
+    await messages(chatId).doc(msgId).update({
+      'deletedForEveryone': true,
+      'text': '',
+      'fileUrl': '',
+    });
   }
 
   static Future<void> toggleStar(String chatId, String msgId, bool star) async {
@@ -302,4 +312,18 @@ class ChatService {
   static Future<void> unblock(String uid) => blockedCol().doc(uid).delete();
   static Stream<Set<String>> blockedStream() =>
       blockedCol().snapshots().map((s) => s.docs.map((d) => d.id).toSet());
+}
+
+extension ChatServiceExtras on ChatService {
+  static Future<void> votePoll(String chatId, String msgId, int option) {
+    return ChatService.messages(chatId).doc(msgId).set({
+      'pollVotes.${ChatService.myUid}': option,
+    }, SetOptions(merge: true));
+  }
+
+  static Future<void> setDisappearing(String chatId, int hours) {
+    return ChatService.chatDoc(
+      chatId,
+    ).set({'disappearHours': hours}, SetOptions(merge: true));
+  }
 }

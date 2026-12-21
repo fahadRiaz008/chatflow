@@ -21,7 +21,15 @@ class FlowUtils {
     if (day == today) return timeOfDay(t);
     if (day == today.subtract(const Duration(days: 1))) return 'Yesterday';
     if (today.difference(day).inDays < 7) {
-      const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const days = [
+        'Monday',
+        'Tuesday',
+        'Wednesday',
+        'Thursday',
+        'Friday',
+        'Saturday',
+        'Sunday',
+      ];
       return days[t.weekday - 1];
     }
     return '${t.day.toString().padLeft(2, '0')}/${t.month.toString().padLeft(2, '0')}/${t.year}';
@@ -33,7 +41,20 @@ class FlowUtils {
     final day = DateTime(t.year, t.month, t.day);
     if (day == today) return 'Today';
     if (day == today.subtract(const Duration(days: 1))) return 'Yesterday';
-    const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+    const months = [
+      'January',
+      'February',
+      'March',
+      'April',
+      'May',
+      'June',
+      'July',
+      'August',
+      'September',
+      'October',
+      'November',
+      'December',
+    ];
     return '${t.day} ${months[t.month - 1]} ${t.year}';
   }
 
@@ -78,6 +99,8 @@ class FlowUtils {
         return '🎙️ Voice message';
       case 'document':
         return text.isEmpty ? '📄 Document' : '📄 $text';
+      case 'poll':
+        return '📊 Poll: $text';
       default:
         return text;
     }
@@ -100,8 +123,9 @@ TickState tickState({
   final others = isGroup
       ? participants.where((p) => p != myUid).toList()
       : [otherUid];
-  final allRead = others.isNotEmpty &&
-      others.every((o) => readBy.contains(o)) || (isRead && !isGroup);
+  final allRead =
+      others.isNotEmpty && others.every((o) => readBy.contains(o)) ||
+      (isRead && !isGroup);
   if (allRead && readReceiptsAllowed) return TickState.read;
   final anyDelivered = others.any((o) => deliveredTo.contains(o)) || allRead;
   if (anyDelivered) return TickState.delivered;

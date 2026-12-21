@@ -10,6 +10,7 @@ import '../services/chat_service.dart';
 import 'call_launcher.dart';
 import 'chat_screen.dart';
 import 'auth_screens.dart';
+import 'broadcast_screen.dart';
 import 'group_screens.dart';
 
 class ChatsTab extends StatefulWidget {
@@ -107,6 +108,9 @@ class _ChatsTabState extends State<ChatsTab> {
                             case 'group':
                               Get.to(() => const CreateGroupScreen());
                               break;
+                            case 'broadcast':
+                              Get.to(() => const BroadcastScreen());
+                              break;
                             case 'starred':
                               Get.to(() => const StarredScreen());
                               break;
@@ -125,6 +129,10 @@ class _ChatsTabState extends State<ChatsTab> {
                           PopupMenuItem(
                             value: 'group',
                             child: Text('New group'),
+                          ),
+                          PopupMenuItem(
+                            value: 'broadcast',
+                            child: Text('New broadcast'),
                           ),
                           PopupMenuItem(
                             value: 'starred',

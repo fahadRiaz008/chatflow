@@ -151,6 +151,7 @@ class _ChatScreenState extends State<ChatScreen> {
         senderName: session.myName,
         text: text,
         replyTo: reply,
+        disappearHours: _chat?.disappearHours ?? 0,
       );
       _scrollToBottom();
     } catch (e) {
@@ -247,8 +248,10 @@ class _ChatScreenState extends State<ChatScreen> {
       builder: (ctx) => SafeArea(
         child: Padding(
           padding: const EdgeInsets.fromLTRB(20, 6, 20, 22),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
+          child: Wrap(
+            alignment: WrapAlignment.spaceAround,
+            spacing: 18,
+            runSpacing: 14,
             children: [
               _attachBtn(
                 ctx,
@@ -277,6 +280,13 @@ class _ChatScreenState extends State<ChatScreen> {
                 'Document',
                 const Color(0xFF2D9CDB),
                 () => _pick('document'),
+              ),
+              _attachBtn(
+                ctx,
+                Icons.poll_rounded,
+                'Poll',
+                FlowColors.emerald,
+                _createPoll,
               ),
             ],
           ),
@@ -884,6 +894,10 @@ class _ChatScreenState extends State<ChatScreen> {
                           child: Text('Wallpaper'),
                         ),
                         const PopupMenuItem(
+                          value: 'disappearing',
+                          child: Text('Disappearing messages'),
+                        ),
+                        const PopupMenuItem(
                           value: 'clear',
                           child: Text('Clear chat'),
                         ),
@@ -937,6 +951,263 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  // ---------- polls + disappearing ----------
+  Future<void> _createPoll() async {
+    final questionCtrl = TextEditingController();
+    final optionCtrls = [TextEditingController(), TextEditingController()];
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setLocal) => AlertDialog(
+          title: const Text('Create poll'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: questionCtrl,
+                  decoration: const InputDecoration(
+                    labelText: 'Question',
+                    hintText: 'Ask something…',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                for (var i = 0; i < optionCtrls.length; i++)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: TextField(
+                      controller: optionCtrls[i],
+                      decoration: InputDecoration(labelText: 'Option ${i + 1}'),
+                    ),
+                  ),
+                if (optionCtrls.length < 6)
+                  TextButton.icon(
+                    onPressed: () => setLocal(
+                      () => optionCtrls.add(TextEditingController()),
+                    ),
+                    icon: const Icon(Icons.add_rounded),
+                    label: const Text('Add option'),
+                  ),
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Send poll'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (ok != true) return;
+    final question = questionCtrl.text.trim();
+    final options = optionCtrls
+        .map((c) => c.text.trim())
+        .where((t) => t.isNotEmpty)
+        .toList();
+    if (question.isEmpty || options.length < 2) {
+      flowSnack(
+        'Poll incomplete',
+        'Add a question and at least 2 options.',
+        error: true,
+      );
+      return;
+    }
+    await ChatService.sendMessage(
+      target: widget.target,
+      participants: _participants.isEmpty
+          ? [myUid, widget.target.otherUid ?? '']
+          : _participants,
+      senderName: session.myName,
+      text: question,
+      type: 'poll',
+      extra: {'pollOptions': options, 'pollVotes': <String, dynamic>{}},
+      disappearHours: _chat?.disappearHours ?? 0,
+    );
+    _scrollToBottom();
+  }
+
+  Widget _pollContent(Message msg) {
+    final palette = FlowThemes.current;
+    final votes = msg.pollVotes;
+    final total = votes.length;
+    final myVote = (votes[myUid] as num?)?.toInt();
+    return SizedBox(
+      width: 250,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.poll_rounded, size: 17, color: palette.primary),
+              const SizedBox(width: 6),
+              const Text(
+                'POLL',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: 1.2,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 5),
+          Text(
+            msg.text,
+            style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < msg.pollOptions.length; i++)
+            Builder(
+              builder: (_) {
+                final count = votes.values
+                    .where((v) => (v as num?)?.toInt() == i)
+                    .length;
+                final pct = total == 0 ? 0.0 : count / total;
+                final selected = myVote == i;
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 7),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => ChatServiceExtras.votePoll(chatId, msg.id, i),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 11,
+                        vertical: 9,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: selected
+                              ? palette.primary
+                              : palette.primary.withValues(alpha: 0.3),
+                          width: selected ? 1.6 : 1,
+                        ),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(
+                                selected
+                                    ? Icons.check_circle_rounded
+                                    : Icons.radio_button_unchecked_rounded,
+                                size: 17,
+                                color: palette.primary,
+                              ),
+                              const SizedBox(width: 7),
+                              Expanded(child: Text(msg.pollOptions[i])),
+                              Text(
+                                total == 0 ? '' : '${(pct * 100).round()}%',
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                          if (total > 0) ...[
+                            const SizedBox(height: 6),
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(99),
+                              child: LinearProgressIndicator(
+                                value: pct,
+                                minHeight: 5,
+                                backgroundColor: palette.primary.withValues(
+                                  alpha: 0.15,
+                                ),
+                                valueColor: AlwaysStoppedAnimation(
+                                  palette.primary,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          Text(
+            total == 0
+                ? 'Tap an option to vote'
+                : '$total vote${total == 1 ? '' : 's'}',
+            style: const TextStyle(fontSize: 11.5, color: FlowColors.muted),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _disappearingSheet() {
+    final current = _chat?.disappearHours ?? 0;
+    showModalBottomSheet(
+      context: context,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 14, 20, 4),
+              child: Row(
+                children: [
+                  Icon(Icons.timer_outlined),
+                  SizedBox(width: 10),
+                  Text(
+                    'Disappearing messages',
+                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+                  ),
+                ],
+              ),
+            ),
+            const Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 8),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  'New messages in this chat will disappear after the time you choose.',
+                  style: TextStyle(color: FlowColors.muted, fontSize: 13),
+                ),
+              ),
+            ),
+            for (final (hours, label) in [
+              (0, 'Off'),
+              (24, '24 hours'),
+              (24 * 7, '7 days'),
+              (24 * 90, '90 days'),
+            ])
+              ListTile(
+                leading: Icon(
+                  current == hours
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_unchecked_rounded,
+                  color: FlowThemes.current.primary,
+                ),
+                title: Text(label),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  await ChatServiceExtras.setDisappearing(chatId, hours);
+                  flowSnack(
+                    'Disappearing messages',
+                    hours == 0
+                        ? 'Turned off for this chat.'
+                        : 'New messages will disappear after $label.',
+                  );
+                },
+              ),
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
+    );
+  }
+
   void _menuAction(String value) {
     switch (value) {
       case 'info':
@@ -947,6 +1218,9 @@ class _ChatScreenState extends State<ChatScreen> {
         break;
       case 'wallpaper':
         _wallpaperSheet();
+        break;
+      case 'disappearing':
+        _disappearingSheet();
         break;
       case 'clear':
         _confirm(
@@ -1012,7 +1286,7 @@ class _ChatScreenState extends State<ChatScreen> {
         final deletedAt = tsToDate(_chat?.data['deletedFor']?[myUid]);
         final messages = (snap.data?.docs ?? const [])
             .map((d) => Message(d.id, d.data()))
-            .where((m) => !m.deletedFor(myUid))
+            .where((m) => !m.deletedFor(myUid) && !m.expired)
             .where(
               (m) =>
                   deletedAt == null ||
@@ -1184,7 +1458,8 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
           if (msg.replyTo != null) _quoteBox(msg.replyTo!),
           _mediaContent(msg),
-          if (msg.text.isNotEmpty)
+          if (msg.type == 'poll') _pollContent(msg),
+          if (msg.text.isNotEmpty && msg.type != 'poll')
             Padding(
               padding: EdgeInsets.only(top: msg.type == 'text' ? 0 : 6),
               child: _highlightedText(msg.text),

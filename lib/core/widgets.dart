@@ -312,9 +312,9 @@ class _SoftRevealState extends State<SoftReveal>
   }
 }
 
-/// Pretty message ticks, drawn with round strokes so they stay crisp
-/// and cute at small sizes: one soft tick = sent, two = delivered,
-/// two glowing sky ticks = read. Animates when the state changes.
+/// WhatsApp-style ticks, unmistakable at a glance:
+/// one grey tick = sent, two grey ticks = delivered,
+/// two bright blue ticks = read.
 class Ticks extends StatelessWidget {
   final TickState state;
   final double size;
@@ -354,13 +354,8 @@ class _TicksPainter extends CustomPainter {
       ..strokeWidth = h * 0.17
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
-    if (read) {
-      paint.shader = const LinearGradient(
-        colors: [Color(0xFF38BDF8), Color(0xFF22D3EE)],
-      ).createShader(Offset.zero & size);
-    } else {
-      paint.color = Colors.white.withValues(alpha: 0.78);
-    }
+    // WhatsApp colours: grey until read, then bright blue.
+    paint.color = read ? const Color(0xFF53BDEB) : const Color(0xFF8696A0);
 
     void tick(double left) {
       final path = Path()

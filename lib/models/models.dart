@@ -56,9 +56,9 @@ class ChatTarget {
   const ChatTarget({required this.chatId, this.otherUid, this.isGroup = false});
 
   factory ChatTarget.direct(String myUid, String otherUid) => ChatTarget(
-        chatId: FlowUtils.directChatId(myUid, otherUid),
-        otherUid: otherUid,
-      );
+    chatId: FlowUtils.directChatId(myUid, otherUid),
+    otherUid: otherUid,
+  );
 
   @override
   bool operator ==(Object other) =>
@@ -73,6 +73,7 @@ class ChatSummary {
   const ChatSummary(this.chatId, this.data);
 
   bool get isGroup => data['isGroup'] == true;
+  int get disappearHours => (data['disappearHours'] as num?)?.toInt() ?? 0;
   List<String> get participants =>
       List<String>.from(data['participants'] as List? ?? const []);
   String get lastMessage => (data['lastMessage'] ?? '') as String;
@@ -112,8 +113,10 @@ class ChatSummary {
     final map = data['typing'] as Map? ?? const {};
     final now = DateTime.now().millisecondsSinceEpoch;
     return map.entries
-        .where((e) =>
-            e.key != myUid && e.value is int && now - (e.value as int) < 6000)
+        .where(
+          (e) =>
+              e.key != myUid && e.value is int && now - (e.value as int) < 6000,
+        )
         .map((e) => e.key as String)
         .toList();
   }
@@ -148,6 +151,12 @@ class Message {
       (data['deletedFor'] as List? ?? const []).contains(uid);
   bool starredBy(String uid) =>
       (data['starredBy'] as List? ?? const []).contains(uid);
+  List<String> get pollOptions =>
+      List<String>.from(data['pollOptions'] as List? ?? const []);
+  Map<String, dynamic> get pollVotes =>
+      Map<String, dynamic>.from(data['pollVotes'] as Map? ?? const {});
+  DateTime? get expiresAt => tsToDate(data['expiresAt']);
+  bool get expired => expiresAt != null && expiresAt!.isBefore(DateTime.now());
 }
 
 class StatusItem {
@@ -164,8 +173,7 @@ class StatusItem {
   DateTime? get createdAt => tsToDate(data['createdAt']);
   DateTime? get expiresAt => tsToDate(data['expiresAt']);
   List<dynamic> get viewers => data['viewers'] as List? ?? const [];
-  bool get expired =>
-      expiresAt != null && expiresAt!.isBefore(DateTime.now());
+  bool get expired => expiresAt != null && expiresAt!.isBefore(DateTime.now());
 }
 
 class CallRecord {
