@@ -386,7 +386,41 @@ class Wallpapers {
     'Music Beats',
     'Gaming Zone',
     'Love Hearts',
+    'Mountain 4K',
+    'Forest Light',
+    'City Night',
+    'Sports Car',
+    'Cricket Stadium',
+    'Football Pitch',
+    'Deep Space',
+    'Ocean Dive',
+    'Neon Retro',
+    'Flower Bloom',
+    'Abstract Flow',
+    'Foggy Hills',
   ];
+
+  /// Premium photo wallpapers (patterns 40+): real 4K-style photos.
+  static const photoUrls = [
+    'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1514565131-fce0801e5785?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1579952363873-27f3bade9f55?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1462331940025-496dfbfc7564?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1550745165-9bc0b252726f?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1557672172-298e090bd0f1?w=1200&q=80&auto=format&fit=crop',
+    'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?w=1200&q=80&auto=format&fit=crop',
+  ];
+
+  static String? photoUrl(int i) {
+    final p = patterns[i % patterns.length];
+    if (p < 40) return null;
+    return photoUrls[(p - 40) % photoUrls.length];
+  }
 
   /// Premium pattern ids in widgets.dart (11-22).
   static const patterns = [

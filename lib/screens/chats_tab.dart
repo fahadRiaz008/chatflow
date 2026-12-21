@@ -90,82 +90,11 @@ class _ChatsTabState extends State<ChatsTab> {
                       onPressed: () => Get.to(() => const ContactsScreen()),
                     ),
                     const SizedBox(width: 6),
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        shape: BoxShape.circle,
-                      ),
-                      child: PopupMenuButton<String>(
-                        tooltip: 'More',
-                        padding: const EdgeInsets.all(12),
-                        child: const Icon(
-                          Icons.more_vert,
-                          color: Colors.white,
-                          size: 24,
-                        ),
-                        onSelected: (v) {
-                          switch (v) {
-                            case 'group':
-                              Get.to(() => const CreateGroupScreen());
-                              break;
-                            case 'broadcast':
-                              Get.to(() => const BroadcastScreen());
-                              break;
-                            case 'starred':
-                              Get.to(() => const StarredScreen());
-                              break;
-                            case 'archived':
-                              Get.to(() => const ArchivedScreen());
-                              break;
-                            case 'settings':
-                              widget.onOpenSettings?.call();
-                              break;
-                            case 'logout':
-                              _confirmLogout(context);
-                              break;
-                          }
-                        },
-                        itemBuilder: (_) => const [
-                          PopupMenuItem(
-                            value: 'group',
-                            child: Text('New group'),
-                          ),
-                          PopupMenuItem(
-                            value: 'broadcast',
-                            child: Text('New broadcast'),
-                          ),
-                          PopupMenuItem(
-                            value: 'starred',
-                            child: Text('Starred messages'),
-                          ),
-                          PopupMenuItem(
-                            value: 'archived',
-                            child: Text('Archived'),
-                          ),
-                          PopupMenuItem(
-                            value: 'settings',
-                            child: Text('Settings'),
-                          ),
-                          PopupMenuDivider(),
-                          PopupMenuItem(
-                            value: 'logout',
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.logout,
-                                  color: FlowColors.danger,
-                                  size: 20,
-                                ),
-                                SizedBox(width: 10),
-                                Text(
-                                  'Log out',
-                                  style: TextStyle(color: FlowColors.danger),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
+                    _HeaderGlassButton(
+                      tooltip: 'More',
+                      icon: Icons.more_vert,
+                      onPressed: () =>
+                          _modernMoreMenu(context, widget.onOpenSettings),
                     ),
                   ],
                 ),
@@ -288,7 +217,7 @@ class _ChatsTabState extends State<ChatsTab> {
         ),
         Positioned(
           right: 18,
-          bottom: 96,
+          bottom: 88,
           child: FloatingActionButton(
             heroTag: 'newChatFab',
             backgroundColor: FlowColors.emerald,
@@ -910,13 +839,16 @@ class _HeaderGlassButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: 42,
+      height: 42,
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.16),
         shape: BoxShape.circle,
       ),
       child: IconButton(
         tooltip: tooltip,
-        icon: Icon(icon, color: Colors.white),
+        padding: EdgeInsets.zero,
+        icon: Icon(icon, color: Colors.white, size: 22),
         onPressed: onPressed,
       ),
     );
@@ -945,5 +877,141 @@ Future<void> _confirmLogout(BuildContext context) async {
   if (ok == true) {
     await session.logout();
     Get.offAll(() => const WelcomeScreen());
+  }
+}
+
+/// Dribbble-style floating glass menu card (replaces default popup).
+Future<void> _modernMoreMenu(
+  BuildContext context,
+  VoidCallback? onOpenSettings,
+) async {
+  final palette = FlowThemes.current;
+  final dark = Theme.of(context).brightness == Brightness.dark;
+  final choice = await showGeneralDialog<String>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Menu',
+    barrierColor: Colors.black.withValues(alpha: 0.25),
+    transitionDuration: const Duration(milliseconds: 220),
+    transitionBuilder: (_, anim, _, child) => FadeTransition(
+      opacity: anim,
+      child: SlideTransition(
+        position: Tween(
+          begin: const Offset(0.06, -0.04),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+        child: child,
+      ),
+    ),
+    pageBuilder: (ctx, _, _) => Align(
+      alignment: Alignment.topRight,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 76, 16, 16),
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            width: 264,
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: (dark ? palette.darkSurface : Colors.white).withValues(
+                alpha: 0.94,
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: dark ? 0.12 : 0.6),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: palette.primaryDeep.withValues(alpha: 0.28),
+                  blurRadius: 32,
+                  offset: const Offset(0, 14),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (value, icon, label) in [
+                  ('group', Icons.group_add_rounded, 'New group'),
+                  ('broadcast', Icons.campaign_rounded, 'New broadcast'),
+                  ('starred', Icons.star_rounded, 'Starred messages'),
+                  ('archived', Icons.archive_rounded, 'Archived'),
+                  ('settings', Icons.settings_rounded, 'Settings'),
+                ])
+                  ListTile(
+                    dense: true,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [palette.primary, palette.gradientEnd],
+                        ),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Icon(icon, color: Colors.white, size: 18),
+                    ),
+                    title: Text(
+                      label,
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                    onTap: () => Navigator.pop(ctx, value),
+                  ),
+                const Divider(height: 14),
+                ListTile(
+                  dense: true,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  leading: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: FlowColors.danger.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.logout,
+                      color: FlowColors.danger,
+                      size: 18,
+                    ),
+                  ),
+                  title: const Text(
+                    'Log out',
+                    style: TextStyle(
+                      fontWeight: FontWeight.w700,
+                      color: FlowColors.danger,
+                    ),
+                  ),
+                  onTap: () => Navigator.pop(ctx, 'logout'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+  if (!context.mounted || choice == null) return;
+  switch (choice) {
+    case 'group':
+      Get.to(() => const CreateGroupScreen());
+      break;
+    case 'broadcast':
+      Get.to(() => const BroadcastScreen());
+      break;
+    case 'starred':
+      Get.to(() => const StarredScreen());
+      break;
+    case 'archived':
+      Get.to(() => const ArchivedScreen());
+      break;
+    case 'settings':
+      onOpenSettings?.call();
+      break;
+    case 'logout':
+      _confirmLogout(context);
+      break;
   }
 }

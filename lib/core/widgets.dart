@@ -150,6 +150,90 @@ class CFlowIcon extends StatelessWidget {
   }
 }
 
+/// Splash icon that fills with liquid (wave surface rising) over ~1s.
+class LiquidFillIcon extends StatefulWidget {
+  final double size;
+  const LiquidFillIcon({super.key, this.size = 118});
+
+  @override
+  State<LiquidFillIcon> createState() => _LiquidFillIconState();
+}
+
+class _LiquidFillIconState extends State<LiquidFillIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1050),
+  )..forward();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = FlowThemes.current;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, _) {
+        final t = Curves.easeInOut.transform(_c.value);
+        return ClipRRect(
+          borderRadius: BorderRadius.circular(widget.size * 0.28),
+          child: SizedBox(
+            width: widget.size,
+            height: widget.size,
+            child: Stack(
+              children: [
+                Opacity(opacity: 0.35, child: CFlowIcon(size: widget.size)),
+                Positioned.fill(
+                  child: CustomPaint(painter: _LiquidPainter(t, palette)),
+                ),
+                CFlowIcon(size: widget.size),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _LiquidPainter extends CustomPainter {
+  final double t;
+  final FlowPalette palette;
+  const _LiquidPainter(this.t, this.palette);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final level = size.height * (1 - t);
+    final path = Path()..moveTo(0, size.height);
+    for (var x = 0.0; x <= size.width; x += 4) {
+      final y = level + math.sin(x / 16 + t * 9) * 5 * (1 - t);
+      path.lineTo(x, y);
+    }
+    path
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            palette.gradientEnd.withValues(alpha: 0.55),
+            palette.primary.withValues(alpha: 0.75),
+          ],
+        ).createShader(Offset.zero & size),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_LiquidPainter old) => old.t != t;
+}
+
 class _CFlowPainter extends CustomPainter {
   final FlowPalette palette;
   const _CFlowPainter(this.palette);
@@ -503,6 +587,33 @@ class ChatWallpaper extends StatelessWidget {
             Container(
               color: (dark ? Colors.black : Colors.white).withValues(
                 alpha: 0.25,
+              ),
+            ),
+            ?child,
+          ],
+        ),
+      );
+    }
+    final photo = Wallpapers.photoUrl(index);
+    if (photo != null) {
+      return ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.network(
+              photo,
+              fit: BoxFit.cover,
+              errorBuilder: (_, _, _) => Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: Wallpapers.colors(index, dark),
+                  ),
+                ),
+              ),
+            ),
+            Container(
+              color: (dark ? Colors.black : Colors.white).withValues(
+                alpha: dark ? 0.38 : 0.30,
               ),
             ),
             ?child,

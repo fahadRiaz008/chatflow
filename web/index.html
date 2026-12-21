@@ -17,6 +17,7 @@
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="ChatFlow — real-time messaging, groups, status and LiveKit audio/video calls.">
 
@@ -44,12 +45,16 @@
        Flutter engine downloads, so the site never opens on a blank page.
        Removed on flutter-first-frame. -->
   <div id="boot-splash" style="position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:linear-gradient(180deg,#EFF7FC,#DCEFF8);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;z-index:9999">
-    <img src="icons/Icon-192.png" alt="" width="104" height="104" style="border-radius:26px;box-shadow:0 14px 34px rgba(3,105,161,.35)">
+    <div style="position:relative;width:104px;height:104px;border-radius:26px;overflow:hidden;box-shadow:0 14px 34px rgba(3,105,161,.35);background:#082F49">
+      <img src="icons/Icon-192.png" alt="" width="104" height="104" style="display:block;opacity:.35">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(180deg,rgba(34,211,238,.55),rgba(2,132,199,.75));animation:liquidfill 1.1s ease-out forwards"></div>
+      <img src="icons/Icon-192.png" alt="" width="104" height="104" style="position:absolute;inset:0">
+    </div>
     <div style="font-size:32px;font-weight:800;letter-spacing:-.5px;color:#0B2A45">ChatFlow</div>
     <div style="font-size:14px;color:#3E6B8A;margin-top:-10px">Chat. Call. Flow.</div>
     <div style="width:26px;height:26px;border-radius:50%;border:3px solid #BFE0F2;border-top-color:#0284C7;animation:bootspin .8s linear infinite"></div>
   </div>
-  <style>@keyframes bootspin{to{transform:rotate(360deg)}}</style>
+  <style>@keyframes bootspin{to{transform:rotate(360deg)}}@keyframes liquidfill{from{height:0}to{height:100%}}</style>
   <script>
     window.addEventListener('flutter-first-frame', function () {
       var el = document.getElementById('boot-splash');

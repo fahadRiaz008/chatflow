@@ -22,7 +22,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 150), () {
+    Future.delayed(const Duration(milliseconds: 1100), () {
       if (!mounted) return;
       final session = Get.find<SessionController>();
       Get.offAll(
@@ -41,14 +41,7 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0.7, end: 1),
-                  duration: const Duration(milliseconds: 450),
-                  curve: Curves.easeOutBack,
-                  builder: (_, v, child) =>
-                      Transform.scale(scale: v, child: child),
-                  child: const CFlowIcon(size: 112),
-                ),
+                const LiquidFillIcon(size: 118),
                 const SizedBox(height: 22),
                 const Text(
                   'ChatFlow',
