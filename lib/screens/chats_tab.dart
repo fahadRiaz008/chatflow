@@ -95,7 +95,8 @@ class _ChatsTabState extends State<ChatsTab> {
                       ),
                       child: PopupMenuButton<String>(
                         tooltip: 'More',
-                        icon: const Icon(
+                        padding: const EdgeInsets.all(12),
+                        child: const Icon(
                           Icons.more_vert_rounded,
                           color: Colors.white,
                         ),
