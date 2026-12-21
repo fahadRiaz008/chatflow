@@ -928,39 +928,10 @@ class _ChatScreenState extends State<ChatScreen> {
                       icon: const Icon(Icons.call_outlined),
                       onPressed: () => _call(false),
                     ),
-                    PopupMenuButton<String>(
-                      onSelected: _menuAction,
-                      itemBuilder: (_) => [
-                        PopupMenuItem(
-                          value: 'info',
-                          child: Text(
-                            widget.target.isGroup
-                                ? 'Group info'
-                                : 'View contact',
-                          ),
-                        ),
-                        const PopupMenuItem(
-                          value: 'search',
-                          child: Text('Search'),
-                        ),
-                        const PopupMenuItem(
-                          value: 'wallpaper',
-                          child: Text('Wallpaper'),
-                        ),
-                        const PopupMenuItem(
-                          value: 'disappearing',
-                          child: Text('Disappearing messages'),
-                        ),
-                        const PopupMenuItem(
-                          value: 'clear',
-                          child: Text('Clear chat'),
-                        ),
-                        if (!widget.target.isGroup)
-                          PopupMenuItem(
-                            value: 'block',
-                            child: Text(blockedOther ? 'Unblock' : 'Block'),
-                          ),
-                      ],
+                    IconButton(
+                      tooltip: 'More',
+                      icon: const Icon(Icons.more_vert),
+                      onPressed: () => _chatMoreMenu(blockedOther),
                     ),
                   ],
           ),
@@ -1263,6 +1234,93 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
+  /// Clean professional floating menu card (same style app-wide).
+  Future<void> _chatMoreMenu(bool blockedOther) async {
+    final palette = FlowThemes.current;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final items = <(String, IconData, String)>[
+      (
+        'info',
+        Icons.info_outline_rounded,
+        widget.target.isGroup ? 'Group info' : 'View contact',
+      ),
+      ('search', Icons.search_rounded, 'Search'),
+      ('wallpaper', Icons.wallpaper_rounded, 'Wallpaper'),
+      ('disappearing', Icons.timer_outlined, 'Disappearing messages'),
+      ('clear', Icons.cleaning_services_outlined, 'Clear chat'),
+      if (!widget.target.isGroup)
+        ('block', Icons.block_rounded, blockedOther ? 'Unblock' : 'Block'),
+    ];
+    final choice = await showGeneralDialog<String>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Menu',
+      barrierColor: Colors.black.withValues(alpha: 0.25),
+      transitionDuration: const Duration(milliseconds: 200),
+      transitionBuilder: (_, anim, _, child) => FadeTransition(
+        opacity: anim,
+        child: SlideTransition(
+          position: Tween(
+            begin: const Offset(0.05, -0.03),
+            end: Offset.zero,
+          ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+          child: child,
+        ),
+      ),
+      pageBuilder: (ctx, _, _) => Align(
+        alignment: Alignment.topRight,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 64, 12, 16),
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              width: 262,
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: (dark ? palette.darkSurface : Colors.white).withValues(
+                  alpha: 0.97,
+                ),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: Colors.black.withValues(alpha: dark ? 0.2 : 0.06),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.18),
+                    blurRadius: 28,
+                    offset: const Offset(0, 12),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (value, icon, label) in items)
+                    ListTile(
+                      dense: true,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      leading: Icon(icon, size: 21, color: palette.primaryDeep),
+                      title: Text(
+                        label,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14.5,
+                        ),
+                      ),
+                      onTap: () => Navigator.pop(ctx, value),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    if (choice != null && mounted) _menuAction(choice);
+  }
+
   void _menuAction(String value) {
     switch (value) {
       case 'info':
@@ -1445,9 +1503,9 @@ class _ChatScreenState extends State<ChatScreen> {
   }) {
     final mine = msg.senderId == myUid;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final bubbleColor = Theme.of(
-      context,
-    ).colorScheme.surface.withValues(alpha: dark ? 0.72 : 0.82);
+    final palette = FlowThemes.current;
+    final bubbleColor = dark ? palette.darkSurface : Colors.white;
+    final mineColor = dark ? palette.darkSurfaceHigh : palette.softBubble;
     final highlighted =
         _searchQuery.isNotEmpty &&
         msg.text.toLowerCase().contains(_searchQuery);
@@ -1593,24 +1651,17 @@ class _ChatScreenState extends State<ChatScreen> {
                     left: mine ? 40 : 0,
                     right: mine ? 0 : 40,
                   ),
-                  padding: EdgeInsets.fromLTRB(13, 9, 13, 7),
+                  padding: const EdgeInsets.fromLTRB(10, 7, 10, 6),
                   decoration: BoxDecoration(
-                    color: mine ? null : bubbleColor,
-                    gradient: mine
-                        ? LinearGradient(
-                            colors: FlowColors.sentGradient.colors,
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          )
-                        : null,
+                    color: mine ? mineColor : bubbleColor,
                     borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(!mine && !firstInGroup ? 8 : 22),
-                      topRight: Radius.circular(mine && !firstInGroup ? 8 : 22),
+                      topLeft: Radius.circular(!mine && !firstInGroup ? 8 : 14),
+                      topRight: Radius.circular(mine && !firstInGroup ? 8 : 14),
                       bottomLeft: Radius.circular(
-                        mine || !lastInGroup ? 22 : 6,
+                        mine || !lastInGroup ? 14 : 4,
                       ),
                       bottomRight: Radius.circular(
-                        !mine || !lastInGroup ? 22 : 6,
+                        !mine || !lastInGroup ? 14 : 4,
                       ),
                     ),
                     border: highlighted
@@ -1639,15 +1690,14 @@ class _ChatScreenState extends State<ChatScreen> {
                         children: [
                           DefaultTextStyle.merge(
                             style: TextStyle(
-                              color: mine
-                                  ? Colors.white
-                                  : Theme.of(context).colorScheme.onSurface,
+                              color: Theme.of(context).colorScheme.onSurface,
                             ),
                             child: content,
                           ),
-                          if (lastInGroup) const SizedBox(height: 3),
-                          if (lastInGroup)
-                            Row(
+                          const SizedBox(height: 2),
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 if (msg.starredBy(myUid))
@@ -1674,19 +1724,18 @@ class _ChatScreenState extends State<ChatScreen> {
                                   msg.time == null
                                       ? ''
                                       : FlowUtils.timeOfDay(msg.time!),
-                                  style: TextStyle(
+                                  style: const TextStyle(
                                     fontSize: 11,
-                                    color: mine
-                                        ? Colors.white.withValues(alpha: 0.85)
-                                        : FlowColors.muted,
+                                    color: FlowColors.muted,
                                   ),
                                 ),
                                 if (tick != null) ...[
                                   const SizedBox(width: 4),
-                                  Ticks(state: tick, size: 14),
+                                  Ticks(state: tick, size: 15),
                                 ],
                               ],
                             ),
+                          ),
                         ],
                       ),
                       if (reactions.isNotEmpty)
@@ -1731,7 +1780,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _highlightedText(String text) {
     if (_searchQuery.isEmpty || !text.toLowerCase().contains(_searchQuery)) {
-      return Text(text, style: const TextStyle(fontSize: 15.2, height: 1.32));
+      return Text(text, style: const TextStyle(fontSize: 15.5, height: 1.35));
     }
     final lower = text.toLowerCase();
     final spans = <TextSpan>[];
@@ -1804,12 +1853,19 @@ class _ChatScreenState extends State<ChatScreen> {
         return InkWell(
           onTap: () => Get.to(() => _ImageViewer(url: msg.fileUrl)),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(11),
+            borderRadius: BorderRadius.circular(14),
             child: Image.network(
               msg.fileUrl,
-              width: 260,
-              height: 200,
+              width: 280,
+              height: 210,
               fit: BoxFit.cover,
+              loadingBuilder: (_, child, progress) => progress == null
+                  ? child
+                  : const SizedBox(
+                      width: 280,
+                      height: 210,
+                      child: Center(child: CircularProgressIndicator()),
+                    ),
               errorBuilder: (_, _, _) => const SizedBox(
                 width: 260,
                 height: 120,
@@ -1825,11 +1881,18 @@ class _ChatScreenState extends State<ChatScreen> {
             Get.to(() => video_viewer.VideoViewer(url: msg.fileUrl));
           },
           child: Container(
-            width: 260,
-            height: 170,
+            width: 280,
+            height: 180,
             decoration: BoxDecoration(
-              color: Colors.black87,
-              borderRadius: BorderRadius.circular(11),
+              gradient: LinearGradient(
+                colors: [
+                  FlowThemes.current.nav,
+                  FlowThemes.current.primaryDeep,
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: const Center(
               child: CircleAvatar(

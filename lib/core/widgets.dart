@@ -163,7 +163,7 @@ class _LiquidFillIconState extends State<LiquidFillIcon>
     with SingleTickerProviderStateMixin {
   late final AnimationController _c = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1050),
+    duration: const Duration(milliseconds: 650),
   )..forward();
 
   @override

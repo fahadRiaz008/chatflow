@@ -71,6 +71,14 @@ class CallsTab extends StatelessWidget {
           child: StreamBuilder<List<CallRecord>>(
             stream: CallService.historyStream(),
             builder: (context, snap) {
+              if (snap.hasError) {
+                return EmptyState(
+                  icon: Icons.call_outlined,
+                  title: 'Call history unavailable',
+                  subtitle:
+                      'History could not load. Check your connection and reopen this tab.',
+                );
+              }
               if (snap.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               }
