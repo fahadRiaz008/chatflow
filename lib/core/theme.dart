@@ -366,7 +366,7 @@ ThemeData flowTheme(Brightness brightness) {
 /// only append new ones at the end.
 class Wallpapers {
   static const names = [
-    'Ocean Bubbles',
+    'Theme Glow',
     'Starry Indigo',
     'Cloudy Sky',
     'Lavender Hearts',
@@ -385,7 +385,25 @@ class Wallpapers {
   /// 6 dots, 7 stripes, 8 grid, 9 waves.
   static const patterns = [0, 1, 2, 3, 4, 1, 5, 3, 6, 7, 8, 9];
 
+  /// Wallpaper base always blends the selected colour theme with the
+  /// wallpaper's own tint, so every wallpaper matches every theme
+  /// (Molten Gold theme -> golden wallpapers, Deep Ocean -> blue...).
   static List<Color> colors(int i, bool dark) {
+    final t = FlowThemes.current;
+    final raw = _rawColors(i, dark);
+    if (dark) {
+      return [
+        Color.lerp(t.darkBg, raw[0], 0.45)!,
+        Color.lerp(t.darkSurface, raw[1], 0.5)!,
+      ];
+    }
+    return [
+      Color.lerp(t.lightBg, raw[0], 0.5)!,
+      Color.lerp(t.soft, raw[1], 0.55)!,
+    ];
+  }
+
+  static List<Color> _rawColors(int i, bool dark) {
     switch (i) {
       case 1:
         return dark
@@ -435,8 +453,12 @@ class Wallpapers {
     }
   }
 
-  /// Pattern ink colour for each wallpaper.
+  /// Pattern ink: wallpaper accent blended with the theme primary.
   static Color accent(int i, bool dark) {
+    return Color.lerp(FlowThemes.current.primary, _rawAccent(i), 0.55)!;
+  }
+
+  static Color _rawAccent(int i) {
     switch (i) {
       case 1:
         return const Color(0xFF818CF8);
@@ -461,7 +483,7 @@ class Wallpapers {
       case 11:
         return const Color(0xFF06B6D4);
       default:
-        return FlowThemes.current.primary;
+        return FlowThemes.current.gradientEnd;
     }
   }
 }

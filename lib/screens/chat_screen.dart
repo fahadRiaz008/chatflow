@@ -764,142 +764,273 @@ class _ChatScreenState extends State<ChatScreen> {
             !widget.target.isGroup &&
             session.blocked.contains(widget.target.otherUid);
 
+        final palette = FlowThemes.current;
+        final dark = Theme.of(context).brightness == Brightness.dark;
+        // Premium floating-capsule header (Claude-consulted): no flat
+        // WhatsApp-style bar; glass pills float over the wallpaper.
+        final glass = (dark ? palette.darkSurfaceHigh : Colors.white)
+            .withValues(alpha: dark ? 0.82 : 0.78);
+        BoxDecoration pillDeco({bool gradient = false}) => BoxDecoration(
+          gradient: gradient
+              ? LinearGradient(
+                  colors: [palette.primary, palette.gradientEnd],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null,
+          color: gradient ? null : glass,
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: dark ? 0.14 : 0.55),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: palette.primaryDeep.withValues(alpha: 0.18),
+              blurRadius: 16,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        );
+        Widget roundBtn(IconData icon, String tooltip, VoidCallback onTap) {
+          return IconButton(
+            tooltip: tooltip,
+            icon: Icon(
+              icon,
+              size: 21,
+              color: dark ? Colors.white : palette.primaryDeep,
+            ),
+            onPressed: onTap,
+            constraints: const BoxConstraints(minWidth: 42, minHeight: 42),
+            padding: EdgeInsets.zero,
+          );
+        }
+
         return Scaffold(
-          appBar: AppBar(
-            leading: widget.embedded
-                ? null
-                : IconButton(
-                    icon: const Icon(Icons.arrow_back_rounded),
-                    onPressed: () => Get.back(),
-                  ),
-            titleSpacing: widget.embedded ? 16 : 0,
-            title: _searchMode
-                ? TextField(
-                    controller: searchCtrl,
-                    autofocus: true,
-                    onChanged: (v) => setState(() {
-                      _searchQuery = v.toLowerCase();
-                      _searchCursor = 0;
-                    }),
-                    decoration: const InputDecoration(
-                      hintText: 'Search in conversation',
-                      filled: false,
-                      border: InputBorder.none,
-                      enabledBorder: InputBorder.none,
-                      focusedBorder: InputBorder.none,
-                    ),
-                  )
-                : InkWell(
-                    onTap: _openInfo,
-                    child: Row(
-                      children: [
-                        FlowAvatar(
-                          name: title,
-                          photo: photo,
-                          radius: 20,
-                          online: other?.online ?? false,
+          extendBodyBehindAppBar: true,
+          appBar: PreferredSize(
+            preferredSize: const Size.fromHeight(74),
+            child: SafeArea(
+              bottom: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                child: Row(
+                  children: [
+                    if (!widget.embedded) ...[
+                      Container(
+                        decoration: pillDeco(),
+                        child: roundBtn(
+                          Icons.arrow_back_rounded,
+                          'Back',
+                          () => Get.back(),
                         ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                title,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 16.5,
-                                  fontWeight: FontWeight.w700,
+                      ),
+                      const SizedBox(width: 8),
+                    ],
+                    Expanded(
+                      child: Container(
+                        height: 56,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: pillDeco(),
+                        child: _searchMode
+                            ? Row(
+                                children: [
+                                  Icon(
+                                    Icons.search_rounded,
+                                    color: palette.primary,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: TextField(
+                                      controller: searchCtrl,
+                                      autofocus: true,
+                                      onChanged: (v) => setState(() {
+                                        _searchQuery = v.toLowerCase();
+                                        _searchCursor = 0;
+                                      }),
+                                      decoration: const InputDecoration(
+                                        hintText: 'Search in conversation',
+                                        filled: false,
+                                        border: InputBorder.none,
+                                        enabledBorder: InputBorder.none,
+                                        focusedBorder: InputBorder.none,
+                                      ),
+                                    ),
+                                  ),
+                                  roundBtn(
+                                    Icons.keyboard_arrow_up_rounded,
+                                    'Previous match',
+                                    () => _jumpSearch(-1),
+                                  ),
+                                  roundBtn(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    'Next match',
+                                    () => _jumpSearch(1),
+                                  ),
+                                  roundBtn(
+                                    Icons.close_rounded,
+                                    'Close search',
+                                    () => setState(() {
+                                      _searchMode = false;
+                                      _searchQuery = '';
+                                      searchCtrl.clear();
+                                    }),
+                                  ),
+                                ],
+                              )
+                            : InkWell(
+                                onTap: _openInfo,
+                                borderRadius: BorderRadius.circular(999),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(2),
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            palette.primary,
+                                            palette.gradientEnd,
+                                          ],
+                                        ),
+                                      ),
+                                      child: FlowAvatar(
+                                        name: title,
+                                        photo: photo,
+                                        radius: 19,
+                                        online: other?.online ?? false,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Expanded(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            title,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: const TextStyle(
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.w800,
+                                              letterSpacing: -0.2,
+                                            ),
+                                          ),
+                                          if (subtitle.isNotEmpty)
+                                            Text(
+                                              subtitle,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: typing.isNotEmpty
+                                                    ? FontWeight.w700
+                                                    : FontWeight.w500,
+                                                color: typing.isNotEmpty
+                                                    ? palette.primary
+                                                    : Theme.of(context)
+                                                          .colorScheme
+                                                          .onSurface
+                                                          .withValues(
+                                                            alpha: 0.6,
+                                                          ),
+                                              ),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              if (subtitle.isNotEmpty)
-                                Text(
-                                  subtitle,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 12.5,
-                                    color: typing.isNotEmpty
-                                        ? FlowColors.emerald
-                                        : Theme.of(context)
-                                              .colorScheme
-                                              .onSurface
-                                              .withValues(alpha: 0.6),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    Container(
+                      height: 56,
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      decoration: pillDeco(gradient: true),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          IconButton(
+                            tooltip: 'Video call',
+                            icon: const Icon(
+                              Icons.videocam_rounded,
+                              color: Colors.white,
+                              size: 22,
+                            ),
+                            onPressed: () => _call(true),
+                            constraints: const BoxConstraints(
+                              minWidth: 42,
+                              minHeight: 42,
+                            ),
+                            padding: EdgeInsets.zero,
+                          ),
+                          IconButton(
+                            tooltip: 'Audio call',
+                            icon: const Icon(
+                              Icons.call_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
+                            onPressed: () => _call(false),
+                            constraints: const BoxConstraints(
+                              minWidth: 42,
+                              minHeight: 42,
+                            ),
+                            padding: EdgeInsets.zero,
+                          ),
+                          PopupMenuButton<String>(
+                            icon: const Icon(
+                              Icons.more_vert_rounded,
+                              color: Colors.white,
+                              size: 21,
+                            ),
+                            padding: EdgeInsets.zero,
+                            onSelected: _menuAction,
+                            itemBuilder: (_) => [
+                              PopupMenuItem(
+                                value: 'info',
+                                child: Text(
+                                  widget.target.isGroup
+                                      ? 'Group info'
+                                      : 'View contact',
+                                ),
+                              ),
+                              const PopupMenuItem(
+                                value: 'search',
+                                child: Text('Search'),
+                              ),
+                              const PopupMenuItem(
+                                value: 'wallpaper',
+                                child: Text('Wallpaper'),
+                              ),
+                              const PopupMenuItem(
+                                value: 'clear',
+                                child: Text('Clear chat'),
+                              ),
+                              if (!widget.target.isGroup)
+                                PopupMenuItem(
+                                  value: 'block',
+                                  child: Text(
+                                    blockedOther ? 'Unblock' : 'Block',
                                   ),
                                 ),
                             ],
                           ),
-                        ),
-                      ],
-                    ),
-                  ),
-            actions: _searchMode
-                ? [
-                    IconButton(
-                      tooltip: 'Previous match',
-                      icon: const Icon(Icons.keyboard_arrow_up_rounded),
-                      onPressed: () => _jumpSearch(-1),
-                    ),
-                    IconButton(
-                      tooltip: 'Next match',
-                      icon: const Icon(Icons.keyboard_arrow_down_rounded),
-                      onPressed: () => _jumpSearch(1),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.close_rounded),
-                      onPressed: () => setState(() {
-                        _searchMode = false;
-                        _searchQuery = '';
-                        searchCtrl.clear();
-                      }),
-                    ),
-                  ]
-                : [
-                    IconButton(
-                      tooltip: 'Video call',
-                      icon: const Icon(Icons.videocam_outlined),
-                      onPressed: () => _call(true),
-                    ),
-                    IconButton(
-                      tooltip: 'Audio call',
-                      icon: const Icon(Icons.call_outlined),
-                      onPressed: () => _call(false),
-                    ),
-                    PopupMenuButton<String>(
-                      onSelected: _menuAction,
-                      itemBuilder: (_) => [
-                        PopupMenuItem(
-                          value: 'info',
-                          child: Text(
-                            widget.target.isGroup
-                                ? 'Group info'
-                                : 'View contact',
-                          ),
-                        ),
-                        const PopupMenuItem(
-                          value: 'search',
-                          child: Text('Search'),
-                        ),
-                        const PopupMenuItem(
-                          value: 'wallpaper',
-                          child: Text('Wallpaper'),
-                        ),
-                        const PopupMenuItem(
-                          value: 'clear',
-                          child: Text('Clear chat'),
-                        ),
-                        if (!widget.target.isGroup)
-                          PopupMenuItem(
-                            value: 'block',
-                            child: Text(blockedOther ? 'Unblock' : 'Block'),
-                          ),
-                      ],
+                        ],
+                      ),
                     ),
                   ],
+                ),
+              ),
+            ),
           ),
           body: ChatWallpaper(
             index: session.wallpaperFor(chatId),
             child: Column(
               children: [
+                if (widget.target.isGroup) const SizedBox(height: 84),
                 if (widget.target.isGroup)
                   DeferredWidget(
                     load: vibe_room.loadLibrary,
@@ -1036,7 +1167,7 @@ class _ChatScreenState extends State<ChatScreen> {
         final typingNow = (_chat?.typingUids(myUid) ?? const []).isNotEmpty;
         return ListView.builder(
           controller: scrollCtrl,
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+          padding: const EdgeInsets.fromLTRB(12, 92, 12, 10),
           itemCount: messages.length + (typingNow ? 1 : 0),
           itemBuilder: (context, i) {
             if (typingNow && i == messages.length) {

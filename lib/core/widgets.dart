@@ -579,7 +579,43 @@ class _WallpaperPatternPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final pattern = Wallpapers.patterns[index % Wallpapers.patterns.length];
     final accent = Wallpapers.accent(index, dark);
-    final ink = accent.withValues(alpha: dark ? 0.20 : 0.22);
+    // Soft mesh-gradient blobs in theme colours, under the motif layer,
+    // so the wallpaper feels rich instead of flat pastel.
+    final theme = FlowThemes.current;
+    void blob(Offset c, double r, Color color, double alpha) {
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              color.withValues(alpha: alpha),
+              color.withValues(alpha: 0),
+            ],
+          ).createShader(Rect.fromCircle(center: c, radius: r)),
+      );
+    }
+
+    final blobAlpha = dark ? 0.20 : 0.16;
+    blob(
+      Offset(size.width * 0.12, size.height * 0.08),
+      size.width * 0.55,
+      theme.gradientEnd,
+      blobAlpha,
+    );
+    blob(
+      Offset(size.width * 0.92, size.height * 0.38),
+      size.width * 0.5,
+      accent,
+      blobAlpha,
+    );
+    blob(
+      Offset(size.width * 0.25, size.height * 0.92),
+      size.width * 0.6,
+      theme.primary,
+      blobAlpha * 0.85,
+    );
+    final ink = accent.withValues(alpha: dark ? 0.26 : 0.30);
     final softInk = Colors.white.withValues(alpha: dark ? 0.10 : 0.35);
     final fill = Paint()..color = ink;
     final softFill = Paint()..color = softInk;
@@ -641,7 +677,7 @@ class _WallpaperPatternPainter extends CustomPainter {
       return;
     }
 
-    const spacing = 76.0;
+    const spacing = 94.0;
     var row = 0;
     for (var y = spacing / 2; y < size.height + spacing; y += spacing) {
       var col = 0;
@@ -652,18 +688,18 @@ class _WallpaperPatternPainter extends CustomPainter {
         final alt = (row + col).isEven;
         switch (pattern) {
           case 0: // bubbles
-            canvas.drawCircle(c, alt ? 13 : 8, stroke);
+            canvas.drawCircle(c, alt ? 17 : 10, stroke);
             canvas.drawCircle(c + const Offset(-4, -4), 2.6, softFill);
             break;
           case 1: // four-point stars + tiny dots
-            _star(canvas, c, alt ? 11 : 7, alt ? fill : softFill);
+            _star(canvas, c, alt ? 14 : 9, alt ? fill : softFill);
             canvas.drawCircle(c + const Offset(20, 14), 2.2, fill);
             break;
           case 2: // clouds
             _cloud(canvas, c, alt ? 1.0 : 0.7, softFill);
             break;
           case 3: // hearts
-            _heart(canvas, c, alt ? 11 : 8, alt ? fill : softFill);
+            _heart(canvas, c, alt ? 14 : 10, alt ? fill : softFill);
             break;
           case 4: // confetti
             canvas.save();
