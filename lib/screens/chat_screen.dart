@@ -1504,8 +1504,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final mine = msg.senderId == myUid;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = FlowThemes.current;
-    final bubbleColor = dark ? palette.darkSurface : Colors.white;
-    final mineColor = dark ? palette.darkSurfaceHigh : palette.softBubble;
+    final bubbleColor = dark ? const Color(0xFF1F2C34) : Colors.white;
+    final mineColor = dark ? const Color(0xFF005C4B) : const Color(0xFFD9FDD3);
     final highlighted =
         _searchQuery.isNotEmpty &&
         msg.text.toLowerCase().contains(_searchQuery);
@@ -1651,27 +1651,17 @@ class _ChatScreenState extends State<ChatScreen> {
                     left: mine ? 40 : 0,
                     right: mine ? 0 : 40,
                   ),
-                  padding: const EdgeInsets.fromLTRB(13, 9, 13, 7),
+                  padding: const EdgeInsets.fromLTRB(9, 6, 9, 5),
                   decoration: BoxDecoration(
-                    color: mine ? null : bubbleColor,
-                    gradient: mine
-                        ? LinearGradient(
-                            colors: [
-                              FlowThemes.current.primary,
-                              FlowThemes.current.gradientEnd,
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          )
-                        : null,
+                    color: mine ? mineColor : bubbleColor,
                     borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(!mine && !firstInGroup ? 8 : 22),
-                      topRight: Radius.circular(mine && !firstInGroup ? 8 : 22),
+                      topLeft: Radius.circular(!mine && !firstInGroup ? 8 : 10),
+                      topRight: Radius.circular(mine && !firstInGroup ? 8 : 10),
                       bottomLeft: Radius.circular(
-                        mine || !lastInGroup ? 22 : 6,
+                        mine || !lastInGroup ? 10 : 2,
                       ),
                       bottomRight: Radius.circular(
-                        !mine || !lastInGroup ? 22 : 6,
+                        !mine || !lastInGroup ? 10 : 2,
                       ),
                     ),
                     border: highlighted
@@ -1700,9 +1690,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         children: [
                           DefaultTextStyle.merge(
                             style: TextStyle(
-                              color: mine
+                              color: dark
                                   ? Colors.white
-                                  : Theme.of(context).colorScheme.onSurface,
+                                  : const Color(0xFF111B21),
                             ),
                             child: content,
                           ),
@@ -1738,9 +1728,9 @@ class _ChatScreenState extends State<ChatScreen> {
                                       : FlowUtils.timeOfDay(msg.time!),
                                   style: TextStyle(
                                     fontSize: 11,
-                                    color: mine
-                                        ? Colors.white.withValues(alpha: 0.85)
-                                        : FlowColors.muted,
+                                    color: dark
+                                        ? Colors.white.withValues(alpha: 0.65)
+                                        : const Color(0xFF667781),
                                   ),
                                 ),
                                 if (tick != null) ...[
@@ -1794,7 +1784,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _highlightedText(String text) {
     if (_searchQuery.isEmpty || !text.toLowerCase().contains(_searchQuery)) {
-      return Text(text, style: const TextStyle(fontSize: 15.5, height: 1.35));
+      return Text(text, style: const TextStyle(fontSize: 15, height: 1.32));
     }
     final lower = text.toLowerCase();
     final spans = <TextSpan>[];
