@@ -108,7 +108,7 @@ class _ChatsTabState extends State<ChatsTab> {
                 onChanged: (v) => setState(() => query = v.toLowerCase()),
                 decoration: const InputDecoration(
                   hintText: 'Search chats',
-                  prefixIcon: Icon(Icons.search_rounded),
+                  prefixIcon: Icon(Icons.search),
                   isDense: true,
                 ),
               ),
@@ -574,7 +574,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
               onChanged: (v) => setState(() => query = v.toLowerCase()),
               decoration: const InputDecoration(
                 hintText: 'Search name',
-                prefixIcon: Icon(Icons.search_rounded),
+                prefixIcon: Icon(Icons.search),
                 isDense: true,
               ),
             ),
@@ -583,7 +583,7 @@ class _ContactsScreenState extends State<ContactsScreen> {
             ListTile(
               leading: CircleAvatar(
                 backgroundColor: FlowColors.emerald,
-                child: Icon(Icons.group_add_rounded, color: Colors.white),
+                child: Icon(Icons.group_add, color: Colors.white),
               ),
               title: const Text(
                 'New group',
@@ -739,7 +739,7 @@ class StarredScreen extends StatelessWidget {
               return ListTile(
                 leading: CircleAvatar(
                   backgroundColor: FlowColors.mintSoft,
-                  child: Icon(Icons.star_rounded, color: FlowColors.amber),
+                  child: Icon(Icons.star, color: FlowColors.amber),
                 ),
                 title: Text(
                   FlowUtils.previewForType(msg.type, msg.text),
@@ -751,7 +751,7 @@ class StarredScreen extends StatelessWidget {
                 ),
                 trailing: IconButton(
                   tooltip: 'Unstar',
-                  icon: const Icon(Icons.star_rounded, color: FlowColors.amber),
+                  icon: const Icon(Icons.star, color: FlowColors.amber),
                   onPressed: () async {
                     await ChatService.toggleStar(chat.chatId, msg.id, false);
                     (context as Element).markNeedsBuild();
@@ -891,11 +891,11 @@ Future<void> _modernMoreMenu(
     context,
     showLogout: true,
     items: const [
-      ('group', Icons.group_add_rounded, 'New group'),
-      ('broadcast', Icons.campaign_rounded, 'New broadcast'),
-      ('starred', Icons.star_rounded, 'Starred messages'),
-      ('archived', Icons.archive_rounded, 'Archived'),
-      ('settings', Icons.settings_rounded, 'Settings'),
+      ('group', Icons.group_add, 'New group'),
+      ('broadcast', Icons.campaign, 'New broadcast'),
+      ('starred', Icons.star, 'Starred messages'),
+      ('archived', Icons.archive, 'Archived'),
+      ('settings', Icons.settings, 'Settings'),
     ],
   );
   if (!context.mounted || choice == null) return;

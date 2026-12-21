@@ -450,7 +450,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                     _actionTile(
                       ctx,
-                      starred ? Icons.star_rounded : Icons.star_border_rounded,
+                      starred ? Icons.star : Icons.star_border_rounded,
                       starred ? 'Unstar' : 'Star',
                       () => ChatService.toggleStar(chatId, msg.id, !starred),
                     ),
@@ -464,7 +464,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       }),
                     _actionTile(
                       ctx,
-                      Icons.info_outline_rounded,
+                      Icons.info_outline,
                       'Message info',
                       () => _messageInfo(msg),
                     ),
@@ -1185,7 +1185,7 @@ class _ChatScreenState extends State<ChatScreen> {
               padding: EdgeInsets.fromLTRB(20, 14, 20, 4),
               child: Row(
                 children: [
-                  Icon(Icons.timer_outlined),
+                  Icon(Icons.timer),
                   SizedBox(width: 10),
                   Text(
                     'Disappearing messages',
@@ -1243,15 +1243,15 @@ class _ChatScreenState extends State<ChatScreen> {
       items: [
         (
           'info',
-          Icons.info_outline_rounded,
+          Icons.info_outline,
           widget.target.isGroup ? 'Group info' : 'View contact',
         ),
-        ('search', Icons.search_rounded, 'Search'),
-        ('wallpaper', Icons.wallpaper_rounded, 'Wallpaper'),
-        ('disappearing', Icons.timer_outlined, 'Disappearing messages'),
-        ('clear', Icons.cleaning_services_outlined, 'Clear chat'),
+        ('search', Icons.search, 'Search'),
+        ('wallpaper', Icons.wallpaper, 'Wallpaper'),
+        ('disappearing', Icons.timer, 'Disappearing messages'),
+        ('clear', Icons.delete_sweep, 'Clear chat'),
         if (!widget.target.isGroup)
-          ('block', Icons.block_rounded, blockedOther ? 'Unblock' : 'Block'),
+          ('block', Icons.block, blockedOther ? 'Unblock' : 'Block'),
       ],
     );
     if (choice != null && mounted) _menuAction(choice);
@@ -1452,7 +1452,7 @@ class _ChatScreenState extends State<ChatScreen> {
       content = const Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.block_rounded, size: 16, color: FlowColors.muted),
+          Icon(Icons.block, size: 16, color: FlowColors.muted),
           SizedBox(width: 6),
           Text(
             'This message was deleted',
@@ -1646,7 +1646,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                     const Padding(
                                       padding: EdgeInsets.only(right: 4),
                                       child: Icon(
-                                        Icons.star_rounded,
+                                        Icons.star,
                                         size: 13,
                                         color: FlowColors.muted,
                                       ),
@@ -2009,7 +2009,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.block_rounded, color: FlowColors.danger),
+            const Icon(Icons.block, color: FlowColors.danger),
             const SizedBox(width: 10),
             Expanded(child: Text('You blocked ${other.displayName}.')),
             TextButton(
