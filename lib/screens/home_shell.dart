@@ -135,16 +135,31 @@ class _HomeShellState extends State<HomeShell> {
             child: Obx(() {
               final target = session.selectedChat.value;
               if (target == null) {
-                return Stack(
-                  children: [
-                    const Positioned.fill(child: FlowWaves(opacity: 0.16)),
-                    const EmptyState(
-                      icon: Icons.forum_rounded,
-                      title: 'ChatFlow Web',
-                      subtitle:
-                          'Pick a chat on the left, or start a new conversation.\nYour messages flow everywhere.',
-                    ),
-                  ],
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const CFlowIcon(size: 96),
+                      const SizedBox(height: 22),
+                      const Text(
+                        'ChatFlow Web',
+                        style: TextStyle(
+                            fontSize: 22, fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Pick a chat on the left, or start a new conversation.\nYour messages flow everywhere.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          height: 1.45,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSurface
+                              .withValues(alpha: 0.6),
+                        ),
+                      ),
+                    ],
+                  ),
                 );
               }
               return ChatScreen(
@@ -181,7 +196,7 @@ class _HomeShellState extends State<HomeShell> {
         child: Column(
           children: [
             const SizedBox(height: 18),
-            const Icon(Icons.forum_rounded, color: Colors.white, size: 30),
+            const CFlowIcon(size: 44),
             const SizedBox(height: 26),
             for (var i = 0; i < tabs.length; i++) ...[
               _railItem(i, tabs[i].$1, tabs[i].$2, tabs[i].$3),
