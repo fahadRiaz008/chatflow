@@ -135,31 +135,56 @@ class _HomeShellState extends State<HomeShell> {
             child: Obx(() {
               final target = session.selectedChat.value;
               if (target == null) {
-                return Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const CFlowIcon(size: 96),
-                      const SizedBox(height: 22),
-                      const Text(
-                        'ChatFlow Web',
-                        style: TextStyle(
-                            fontSize: 22, fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Pick a chat on the left, or start a new conversation.\nYour messages flow everywhere.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          height: 1.45,
-                          color: Theme.of(context)
-                              .colorScheme
-                              .onSurface
-                              .withValues(alpha: 0.6),
+                return Stack(
+                  children: [
+                    // Moving wave lines stay in a bottom strip of this
+                    // pane only, fading out at the top so they never
+                    // climb up towards the chats list.
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      height: 190,
+                      child: IgnorePointer(
+                        child: ShaderMask(
+                          shaderCallback: (rect) => const LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [Colors.transparent, Colors.black],
+                            stops: [0, 0.55],
+                          ).createShader(rect),
+                          blendMode: BlendMode.dstIn,
+                          child: const FlowWaves(opacity: 0.14),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CFlowIcon(size: 96),
+                          const SizedBox(height: 22),
+                          const Text(
+                            'ChatFlow Web',
+                            style: TextStyle(
+                                fontSize: 22, fontWeight: FontWeight.w800),
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'Pick a chat on the left, or start a new conversation.\nYour messages flow everywhere.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              height: 1.45,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurface
+                                  .withValues(alpha: 0.6),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 );
               }
               return ChatScreen(
