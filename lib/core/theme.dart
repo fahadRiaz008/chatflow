@@ -361,129 +361,45 @@ ThemeData flowTheme(Brightness brightness) {
   );
 }
 
-/// Chat wallpapers: cute textured presets (gradient + drawn pattern).
-/// Stored per chat locally by index; keep existing indices stable and
-/// only append new ones at the end.
+/// Chat wallpapers: the ORIGINAL ChatFlow look Fahad asked back —
+/// soft theme gradient with flowing wave lines, one for every colour
+/// theme plus deeper night variants. Stored per chat by index.
 class Wallpapers {
   static const names = [
-    'Theme Glow',
-    'Starry Indigo',
-    'Cloudy Sky',
-    'Lavender Hearts',
-    'Peach Confetti',
-    'Midnight Stars',
-    'Mint Leaves',
-    'Rose Garden',
-    'Golden Dots',
-    'Candy Stripes',
-    'Notebook',
-    'Ocean Waves',
+    'Deep Ocean',
+    'Teal Wave',
+    'Molten Gold',
+    'Royal Violet',
+    'Coral Sunset',
+    'Mono Mist',
+    'Lavender Flow',
+    'Ocean Night',
+    'Golden Night',
+    'Violet Night',
+    'Coral Night',
+    'Teal Night',
   ];
 
-  /// Pattern drawn over the gradient (see ChatWallpaper in widgets.dart):
-  /// 0 bubbles, 1 stars, 2 clouds, 3 hearts, 4 confetti, 5 leaves,
-  /// 6 dots, 7 stripes, 8 grid, 9 waves, 10 chat doodles.
-  static const patterns = [10, 1, 2, 3, 4, 1, 5, 10, 6, 7, 8, 9];
+  /// All original wave lines (pattern 9 in widgets.dart).
+  static const patterns = [9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9];
 
-  /// Wallpaper base always blends the selected colour theme with the
-  /// wallpaper's own tint, so every wallpaper matches every theme
-  /// (Molten Gold theme -> golden wallpapers, Deep Ocean -> blue...).
+  static FlowPalette _palette(int i) =>
+      FlowThemes.all[i % FlowThemes.all.length];
+
+  static bool _night(int i) => i >= FlowThemes.all.length;
+
+  /// Gradient exactly like the first-open app background for that theme.
   static List<Color> colors(int i, bool dark) {
-    final t = FlowThemes.current;
-    final raw = _rawColors(i, dark);
-    if (dark) {
-      return [
-        Color.lerp(t.darkBg, raw[0], 0.45)!,
-        Color.lerp(t.darkSurface, raw[1], 0.5)!,
-      ];
+    final t = _palette(i);
+    if (dark || _night(i)) {
+      return [t.darkBg, t.darkSurface];
     }
-    return [
-      Color.lerp(t.lightBg, raw[0], 0.5)!,
-      Color.lerp(t.soft, raw[1], 0.55)!,
-    ];
+    return [t.lightBg, t.soft];
   }
 
-  static List<Color> _rawColors(int i, bool dark) {
-    switch (i) {
-      case 1:
-        return dark
-            ? const [Color(0xFF141433), Color(0xFF23235C)]
-            : const [Color(0xFFE6E9FF), Color(0xFFC9D2FF)];
-      case 2:
-        return dark
-            ? const [Color(0xFF0B1B26), Color(0xFF14344A)]
-            : const [Color(0xFFE1F0FA), Color(0xFFBFE3F7)];
-      case 3:
-        return dark
-            ? const [Color(0xFF1B1430), Color(0xFF322154)]
-            : const [Color(0xFFF1EAFE), Color(0xFFDFCFFA)];
-      case 4:
-        return dark
-            ? const [Color(0xFF2A1A12), Color(0xFF472A1B)]
-            : const [Color(0xFFFDEBDD), Color(0xFFFBD9B8)];
-      case 5:
-        return const [Color(0xFF0B0E24), Color(0xFF1E2150)];
-      case 6:
-        return dark
-            ? const [Color(0xFF06231D), Color(0xFF0B3D31)]
-            : const [Color(0xFFE2F7EE), Color(0xFFBDEBD6)];
-      case 7:
-        return dark
-            ? const [Color(0xFF2B1020), Color(0xFF471A33)]
-            : const [Color(0xFFFFE9F1), Color(0xFFFBCFE0)];
-      case 8:
-        return dark
-            ? const [Color(0xFF1C1608), Color(0xFF33270D)]
-            : const [Color(0xFFFFF6DB), Color(0xFFFCE9B8)];
-      case 9:
-        return dark
-            ? const [Color(0xFF241226), Color(0xFF3A1B40)]
-            : const [Color(0xFFFFEDF6), Color(0xFFDFF3FF)];
-      case 10:
-        return dark
-            ? const [Color(0xFF101827), Color(0xFF16233A)]
-            : const [Color(0xFFFDFBF4), Color(0xFFF3EEDF)];
-      case 11:
-        return dark
-            ? const [Color(0xFF04222E), Color(0xFF07405A)]
-            : const [Color(0xFFDFF6FB), Color(0xFFB5E7F2)];
-      default:
-        final t = FlowThemes.current;
-        return dark ? [t.darkBg, t.darkSurface] : [t.lightBg, t.soft];
-    }
-  }
-
-  /// Pattern ink: wallpaper accent blended with the theme primary.
+  /// Wave-line ink in that theme's own colour.
   static Color accent(int i, bool dark) {
-    return Color.lerp(FlowThemes.current.primary, _rawAccent(i), 0.55)!;
-  }
-
-  static Color _rawAccent(int i) {
-    switch (i) {
-      case 1:
-        return const Color(0xFF818CF8);
-      case 2:
-        return const Color(0xFF38BDF8);
-      case 3:
-        return const Color(0xFFA78BFA);
-      case 4:
-        return const Color(0xFFFB923C);
-      case 5:
-        return const Color(0xFFFACC15);
-      case 6:
-        return const Color(0xFF34D399);
-      case 7:
-        return const Color(0xFFF472B6);
-      case 8:
-        return const Color(0xFFF59E0B);
-      case 9:
-        return const Color(0xFFEC4899);
-      case 10:
-        return const Color(0xFF94A3B8);
-      case 11:
-        return const Color(0xFF06B6D4);
-      default:
-        return FlowThemes.current.gradientEnd;
-    }
+    final t = _palette(i);
+    return _night(i) || dark ? t.gradientEnd : t.primary;
   }
 }
