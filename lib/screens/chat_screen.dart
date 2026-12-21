@@ -900,7 +900,6 @@ class _ChatScreenState extends State<ChatScreen> {
             index: session.wallpaperFor(chatId),
             child: Column(
               children: [
-                if (widget.target.isGroup) const SizedBox(height: 84),
                 if (widget.target.isGroup)
                   DeferredWidget(
                     load: vibe_room.loadLibrary,
