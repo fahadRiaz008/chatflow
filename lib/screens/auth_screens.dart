@@ -42,25 +42,7 @@ class _SplashScreenState extends State<SplashScreen> {
               duration: const Duration(milliseconds: 800),
               curve: Curves.easeOutBack,
               builder: (_, v, child) => Transform.scale(scale: v, child: child),
-              child: Container(
-                width: 112,
-                height: 112,
-                decoration: BoxDecoration(
-                  gradient: FlowColors.flowGradient,
-                  borderRadius: BorderRadius.circular(32),
-                  boxShadow: [
-                    BoxShadow(
-                        color: FlowColors.emerald.withValues(alpha: 0.4),
-                        blurRadius: 34,
-                        offset: const Offset(0, 14)),
-                  ],
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(32),
-                  child: Image.asset('assets/images/logo.png',
-                      fit: BoxFit.cover, cacheWidth: 224),
-                ),
-              ),
+              child: const CFlowIcon(size: 112),
             ),
             const SizedBox(height: 22),
             const Text('ChatFlow',
@@ -103,25 +85,7 @@ class WelcomeScreen extends StatelessWidget {
           crossAxisAlignment:
               wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
           children: [
-            Container(
-              width: 92,
-              height: 92,
-              decoration: BoxDecoration(
-                gradient: FlowColors.flowGradient,
-                borderRadius: BorderRadius.circular(28),
-                boxShadow: [
-                  BoxShadow(
-                      color: FlowColors.emerald.withValues(alpha: 0.35),
-                      blurRadius: 28,
-                      offset: const Offset(0, 12)),
-                ],
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
-                child: Image.asset('assets/images/logo.png',
-                    fit: BoxFit.cover, cacheWidth: 184),
-              ),
-            ),
+            const CFlowIcon(size: 92),
             const SizedBox(height: 24),
             const Text('Welcome to ChatFlow',
                 textAlign: TextAlign.center,

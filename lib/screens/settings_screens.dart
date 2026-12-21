@@ -763,22 +763,7 @@ class AboutScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
         children: [
           Center(
-            child: Container(
-              width: 96,
-              height: 96,
-              decoration: BoxDecoration(
-                gradient: FlowColors.flowGradient,
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(28),
-                child: Image.asset(
-                  'assets/images/logo.png',
-                  fit: BoxFit.cover,
-                  cacheWidth: 192,
-                ),
-              ),
-            ),
+            child: const CFlowIcon(size: 96),
           ),
           const SizedBox(height: 18),
           const Center(

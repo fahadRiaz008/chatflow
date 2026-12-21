@@ -97,6 +97,90 @@ class FlowAvatar extends StatelessWidget {
   }
 }
 
+/// ChatFlow "C Flow" app icon, drawn in code so its colours always match
+/// the selected colour theme (Deep Ocean, Molten Gold, Coral Sunset, ...).
+/// Same mark as the launcher/PWA icon: a bold C with chat dots inside and
+/// a coral live dot on the lower tip.
+class CFlowIcon extends StatelessWidget {
+  final double size;
+  const CFlowIcon({super.key, this.size = 112});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = FlowThemes.current;
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [palette.nav, palette.primaryDeep],
+        ),
+        borderRadius: BorderRadius.circular(size * 0.28),
+        boxShadow: [
+          BoxShadow(
+            color: palette.primary.withValues(alpha: 0.4),
+            blurRadius: size * 0.3,
+            offset: Offset(0, size * 0.12),
+          ),
+        ],
+      ),
+      child: CustomPaint(painter: _CFlowPainter(palette)),
+    );
+  }
+}
+
+class _CFlowPainter extends CustomPainter {
+  final FlowPalette palette;
+  const _CFlowPainter(this.palette);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final s = size.width;
+    final center = Offset(s / 2, s / 2);
+    final radius = s * 0.32;
+    final stroke = s * 0.125;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    // The C: theme gradient sweeping from primary to gradient end.
+    final arcPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..shader = LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        // Mono Minimal's primary is near-black, so its C goes silver-white
+        // to stay visible on the black tile.
+        colors: palette.id == 'mono_minimal'
+            ? const [Color(0xFF9CA3AF), Colors.white]
+            : [palette.gradientEnd, palette.primary],
+      ).createShader(rect);
+    canvas.drawArc(rect, 0.73, 4.82, false, arcPaint);
+
+    // Chat dots inside the C.
+    final dotColors = [Colors.white, palette.softBubble, Colors.white];
+    for (var i = 0; i < 3; i++) {
+      canvas.drawCircle(
+        Offset(center.dx + (i - 1) * s * 0.117, center.dy),
+        s * 0.041,
+        Paint()..color = dotColors[i],
+      );
+    }
+
+    // Coral live dot on the lower-right tip of the C.
+    final tip = Offset(
+      center.dx + radius * math.cos(0.73),
+      center.dy + radius * math.sin(0.73),
+    );
+    canvas.drawCircle(tip, stroke * 0.27, Paint()..color = FlowColors.coral);
+  }
+
+  @override
+  bool shouldRepaint(_CFlowPainter old) => old.palette.id != palette.id;
+}
+
 /// Signature animated "flow waves" backdrop (paint once per frame phase,
 /// cheap sine paths; used on splash/auth/empty states).
 class FlowWaves extends StatefulWidget {
