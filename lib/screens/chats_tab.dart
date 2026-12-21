@@ -29,58 +29,114 @@ class _ChatsTabState extends State<ChatsTab> {
       children: [
         Column(
           children: [
+            // Premium brand header: floating gradient capsule with the
+            // theme-matched C icon, wordmark and glass action buttons.
             Padding(
-              padding: EdgeInsets.fromLTRB(20, 14, 10, 4),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: ShaderMask(
-                      shaderCallback: (bounds) =>
-                          FlowColors.flowGradient.createShader(bounds),
-                      child: const Text(
-                        'ChatFlow',
-                        style: TextStyle(
-                          fontSize: 27,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.4,
-                          color: Colors.white,
-                        ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(10, 8, 6, 8),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      FlowThemes.current.nav,
+                      FlowThemes.current.primaryDeep,
+                    ],
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                  ),
+                  borderRadius: BorderRadius.circular(26),
+                  boxShadow: [
+                    BoxShadow(
+                      color: FlowThemes.current.primary.withValues(alpha: 0.35),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  children: [
+                    const CFlowIcon(size: 40),
+                    const SizedBox(width: 10),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'ChatFlow',
+                            style: TextStyle(
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.3,
+                              color: Colors.white,
+                              height: 1.05,
+                            ),
+                          ),
+                          Text(
+                            'Chat. Call. Flow.',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: Colors.white70,
+                              height: 1.1,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: 'Camera status',
-                    icon: const Icon(Icons.photo_camera_outlined),
-                    onPressed: () => Get.to(() => const ContactsScreen()),
-                  ),
-                  PopupMenuButton<String>(
-                    onSelected: (v) {
-                      switch (v) {
-                        case 'group':
-                          Get.to(() => const CreateGroupScreen());
-                          break;
-                        case 'starred':
-                          Get.to(() => const StarredScreen());
-                          break;
-                        case 'archived':
-                          Get.to(() => const ArchivedScreen());
-                          break;
-                        case 'settings':
-                          widget.onOpenSettings?.call();
-                          break;
-                      }
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(value: 'group', child: Text('New group')),
-                      PopupMenuItem(
-                        value: 'starred',
-                        child: Text('Starred messages'),
+                    _HeaderGlassButton(
+                      tooltip: 'Camera status',
+                      icon: Icons.photo_camera_outlined,
+                      onPressed: () => Get.to(() => const ContactsScreen()),
+                    ),
+                    const SizedBox(width: 6),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.16),
+                        shape: BoxShape.circle,
                       ),
-                      PopupMenuItem(value: 'archived', child: Text('Archived')),
-                      PopupMenuItem(value: 'settings', child: Text('Settings')),
-                    ],
-                  ),
-                ],
+                      child: PopupMenuButton<String>(
+                        tooltip: 'More',
+                        icon: const Icon(
+                          Icons.more_vert_rounded,
+                          color: Colors.white,
+                        ),
+                        onSelected: (v) {
+                          switch (v) {
+                            case 'group':
+                              Get.to(() => const CreateGroupScreen());
+                              break;
+                            case 'starred':
+                              Get.to(() => const StarredScreen());
+                              break;
+                            case 'archived':
+                              Get.to(() => const ArchivedScreen());
+                              break;
+                            case 'settings':
+                              widget.onOpenSettings?.call();
+                              break;
+                          }
+                        },
+                        itemBuilder: (_) => const [
+                          PopupMenuItem(
+                            value: 'group',
+                            child: Text('New group'),
+                          ),
+                          PopupMenuItem(
+                            value: 'starred',
+                            child: Text('Starred messages'),
+                          ),
+                          PopupMenuItem(
+                            value: 'archived',
+                            child: Text('Archived'),
+                          ),
+                          PopupMenuItem(
+                            value: 'settings',
+                            child: Text('Settings'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
             Padding(
@@ -804,6 +860,32 @@ class _ChatSkeletonState extends State<_ChatSkeleton>
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _HeaderGlassButton extends StatelessWidget {
+  final String tooltip;
+  final IconData icon;
+  final VoidCallback onPressed;
+  const _HeaderGlassButton({
+    required this.tooltip,
+    required this.icon,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.16),
+        shape: BoxShape.circle,
+      ),
+      child: IconButton(
+        tooltip: tooltip,
+        icon: Icon(icon, color: Colors.white),
+        onPressed: onPressed,
       ),
     );
   }
