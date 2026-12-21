@@ -652,7 +652,6 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   void _wallpaperSheet() {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
       builder: (ctx) => SafeArea(
@@ -664,6 +663,14 @@ class _ChatScreenState extends State<ChatScreen> {
               const Text(
                 'Chat wallpaper',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Pick a cute texture for this chat.',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.onSurface
+                      .withValues(alpha: 0.6),
+                ),
               ),
               const SizedBox(height: 16),
               Wrap(
@@ -680,31 +687,9 @@ class _ChatScreenState extends State<ChatScreen> {
                       },
                       child: Column(
                         children: [
-                          Container(
-                            width: 64,
-                            height: 88,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: Wallpapers.colors(i, dark),
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: session.wallpaperFor(chatId) == i
-                                    ? FlowColors.emerald
-                                    : Colors.grey.withValues(alpha: 0.4),
-                                width: session.wallpaperFor(chatId) == i
-                                    ? 2.6
-                                    : 1,
-                              ),
-                            ),
-                            child: session.wallpaperFor(chatId) == i
-                                ? Icon(
-                                    Icons.check_circle_rounded,
-                                    color: FlowColors.emerald,
-                                  )
-                                : null,
+                          WallpaperThumb(
+                            index: i,
+                            selected: session.wallpaperFor(chatId) == i,
                           ),
                           const SizedBox(height: 5),
                           Text(
@@ -747,7 +732,6 @@ class _ChatScreenState extends State<ChatScreen> {
   // ---------- build ----------
   @override
   Widget build(BuildContext context) {
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
       stream: ChatService.chatDoc(chatId).snapshots(),
       builder: (context, chatSnap) {
@@ -911,14 +895,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ],
           ),
-          body: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: Wallpapers.colors(session.wallpaperFor(chatId), dark),
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
+          body: ChatWallpaper(
+            index: session.wallpaperFor(chatId),
             child: Column(
               children: [
                 if (widget.target.isGroup)
@@ -1129,9 +1107,8 @@ class _ChatScreenState extends State<ChatScreen> {
   }) {
     final mine = msg.senderId == myUid;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final bubbleColor = Theme.of(
-      context,
-    ).colorScheme.surface.withValues(alpha: dark ? 0.72 : 0.82);
+    final bubbleColor = Theme.of(context).colorScheme.surface
+        .withValues(alpha: dark ? 0.72 : 0.82);
     final highlighted =
         _searchQuery.isNotEmpty &&
         msg.text.toLowerCase().contains(_searchQuery);
@@ -1301,9 +1278,8 @@ class _ChatScreenState extends State<ChatScreen> {
                         : mine
                         ? null
                         : Border.all(
-                            color: Theme.of(
-                              context,
-                            ).colorScheme.outlineVariant.withValues(alpha: 0.7),
+                            color: Theme.of(context).colorScheme.outlineVariant
+                                .withValues(alpha: 0.7),
                           ),
                     boxShadow: [
                       BoxShadow(

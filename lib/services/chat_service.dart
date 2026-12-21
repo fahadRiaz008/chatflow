@@ -24,23 +24,28 @@ class ChatService {
         .where('participants', arrayContains: myUid)
         .snapshots()
         .map((s) {
-      final list = s.docs.map((d) => ChatSummary(d.id, d.data())).toList();
-      list.sort((a, b) {
-        final pa = a.pinnedFor(myUid) ? 0 : 1;
-        final pb = b.pinnedFor(myUid) ? 0 : 1;
-        if (pa != pb) return pa - pb;
-        final ta = a.lastTime?.millisecondsSinceEpoch ?? 0;
-        final tb = b.lastTime?.millisecondsSinceEpoch ?? 0;
-        return tb.compareTo(ta);
-      });
-      return list;
-    });
+          final list = s.docs.map((d) => ChatSummary(d.id, d.data())).toList();
+          list.sort((a, b) {
+            final pa = a.pinnedFor(myUid) ? 0 : 1;
+            final pb = b.pinnedFor(myUid) ? 0 : 1;
+            if (pa != pb) return pa - pb;
+            final ta = a.lastTime?.millisecondsSinceEpoch ?? 0;
+            final tb = b.lastTime?.millisecondsSinceEpoch ?? 0;
+            return tb.compareTo(ta);
+          });
+          return list;
+        });
   }
 
   static Stream<Map<String, AppUser>> usersStream() {
-    return db.collection('users').snapshots().map((s) => {
-          for (final d in s.docs) d.id: AppUser.fromMap(d.id, d.data()),
-        });
+    return db
+        .collection('users')
+        .snapshots()
+        .map(
+          (s) => {
+            for (final d in s.docs) d.id: AppUser.fromMap(d.id, d.data()),
+          },
+        );
   }
 
   static Stream<AppUser> userStream(String uid) => db
@@ -124,18 +129,24 @@ class ChatService {
   }
 
   static Future<void> markChatRead(String chatId) async {
-    await chatDoc(chatId).set({
-      'unreadCounts.$myUid': 0,
-    }, SetOptions(merge: true));
+    await chatDoc(chatId)
+        .set({'unreadCounts.$myUid': 0}, SetOptions(merge: true));
+    // Latest incoming messages I have not read yet. (Querying only
+    // isRead == false broke group chats: the first reader flipped
+    // isRead, so later readers never added themselves to readBy and
+    // the sender's blue ticks never completed.)
     final q = await messages(chatId)
-        .where('isRead', isEqualTo: false)
-        .limit(200)
+        .orderBy('time', descending: true)
+        .limit(300)
         .get();
     final batch = db.batch();
     var dirty = false;
     for (final d in q.docs) {
-      final sender = d.data()['senderId'] ?? d.data()['sender id'];
+      final data = d.data();
+      final sender = data['senderId'] ?? data['sender id'];
       if (sender == myUid) continue;
+      final readBy = data['readBy'] as List? ?? const [];
+      if (readBy.contains(myUid)) continue;
       batch.update(d.reference, {
         'isRead': true,
         'readBy': FieldValue.arrayUnion([myUid]),
@@ -146,15 +157,29 @@ class ChatService {
     if (dirty) await batch.commit();
   }
 
-  /// Mark the latest incoming message as delivered (double tick).
+  /// Mark incoming messages as delivered (double tick) as soon as this
+  /// device sees the chat, not only the very latest message.
   static Future<void> markDelivered(ChatSummary chat) async {
     if (chat.lastSenderId.isEmpty || chat.lastSenderId == myUid) return;
-    final mid = chat.data['lastMessageId'] as String?;
-    if (mid == null || mid.isEmpty) return;
     try {
-      await messages(chat.chatId).doc(mid).update({
-        'deliveredTo': FieldValue.arrayUnion([myUid]),
-      });
+      final q = await messages(chat.chatId)
+          .orderBy('time', descending: true)
+          .limit(100)
+          .get();
+      final batch = db.batch();
+      var dirty = false;
+      for (final d in q.docs) {
+        final data = d.data();
+        final sender = data['senderId'] ?? data['sender id'];
+        if (sender == myUid) continue;
+        final deliveredTo = data['deliveredTo'] as List? ?? const [];
+        if (deliveredTo.contains(myUid)) continue;
+        batch.update(d.reference, {
+          'deliveredTo': FieldValue.arrayUnion([myUid]),
+        });
+        dirty = true;
+      }
+      if (dirty) await batch.commit();
     } catch (_) {}
   }
 
@@ -167,7 +192,10 @@ class ChatService {
   }
 
   static Future<void> toggleChatFlag(
-      String chatId, String field, bool on) async {
+    String chatId,
+    String field,
+    bool on,
+  ) async {
     await chatDoc(chatId).set({
       field: on
           ? FieldValue.arrayUnion([myUid])
@@ -183,9 +211,8 @@ class ChatService {
   }
 
   static Future<void> markChatUnread(String chatId) async {
-    await chatDoc(chatId).set({
-      'unreadCounts.$myUid': 1,
-    }, SetOptions(merge: true));
+    await chatDoc(chatId)
+        .set({'unreadCounts.$myUid': 1}, SetOptions(merge: true));
   }
 
   static Future<void> clearChat(String chatId) async {
@@ -197,22 +224,23 @@ class ChatService {
       });
     }
     await batch.commit();
-    await chatDoc(chatId).set({'unreadCounts.$myUid': 0},
-        SetOptions(merge: true));
+    await chatDoc(chatId)
+        .set({'unreadCounts.$myUid': 0}, SetOptions(merge: true));
   }
 
   // ---- message actions ----
   static Future<void> react(String chatId, String msgId, String? emoji) async {
-    await messages(chatId).doc(msgId).update({
-      'reactions.$myUid': emoji ?? FieldValue.delete(),
-    });
+    await messages(chatId)
+        .doc(msgId)
+        .update({'reactions.$myUid': emoji ?? FieldValue.delete()});
   }
 
   static Future<void> editMessage(
-      String chatId, String msgId, String text) async {
-    await messages(chatId)
-        .doc(msgId)
-        .update({'text': text, 'edited': true});
+    String chatId,
+    String msgId,
+    String text,
+  ) async {
+    await messages(chatId).doc(msgId).update({'text': text, 'edited': true});
   }
 
   static Future<void> deleteForMe(String chatId, String msgId) async {
@@ -222,15 +250,12 @@ class ChatService {
   }
 
   static Future<void> deleteForEveryone(String chatId, String msgId) async {
-    await messages(chatId).doc(msgId).update({
-      'deletedForEveryone': true,
-      'text': '',
-      'fileUrl': '',
-    });
+    await messages(chatId)
+        .doc(msgId)
+        .update({'deletedForEveryone': true, 'text': '', 'fileUrl': ''});
   }
 
-  static Future<void> toggleStar(
-      String chatId, String msgId, bool star) async {
+  static Future<void> toggleStar(String chatId, String msgId, bool star) async {
     await messages(chatId).doc(msgId).update({
       'starredBy': star
           ? FieldValue.arrayUnion([myUid])
@@ -270,10 +295,11 @@ class ChatService {
   static CollectionReference<Map<String, dynamic>> blockedCol() =>
       db.collection('users').doc(myUid).collection('blockedUsers');
 
-  static Future<void> block(String uid) =>
-      blockedCol().doc(uid).set({'uid': uid, 'blockedAt': FieldValue.serverTimestamp()});
+  static Future<void> block(String uid) => blockedCol().doc(uid).set({
+    'uid': uid,
+    'blockedAt': FieldValue.serverTimestamp(),
+  });
   static Future<void> unblock(String uid) => blockedCol().doc(uid).delete();
-  static Stream<Set<String>> blockedStream() => blockedCol()
-      .snapshots()
-      .map((s) => s.docs.map((d) => d.id).toSet());
+  static Stream<Set<String>> blockedStream() =>
+      blockedCol().snapshots().map((s) => s.docs.map((d) => d.id).toSet());
 }

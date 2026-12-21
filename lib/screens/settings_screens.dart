@@ -573,7 +573,6 @@ class AppearanceScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Obx(() {
-            final dark = Theme.of(context).brightness == Brightness.dark;
             return Wrap(
               spacing: 14,
               runSpacing: 14,
@@ -584,31 +583,11 @@ class AppearanceScreen extends StatelessWidget {
                     onTap: () => session.setDefaultWallpaper(i),
                     child: Column(
                       children: [
-                        Container(
+                        WallpaperThumb(
+                          index: i,
+                          selected: session.defaultWallpaper.value == i,
                           width: 68,
                           height: 94,
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              colors: Wallpapers.colors(i, dark),
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                            ),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(
-                              color: session.defaultWallpaper.value == i
-                                  ? FlowColors.emerald
-                                  : Colors.grey.withValues(alpha: 0.4),
-                              width: session.defaultWallpaper.value == i
-                                  ? 2.6
-                                  : 1,
-                            ),
-                          ),
-                          child: session.defaultWallpaper.value == i
-                              ? Icon(
-                                  Icons.check_circle_rounded,
-                                  color: FlowColors.emerald,
-                                )
-                              : null,
                         ),
                         const SizedBox(height: 5),
                         Text(
@@ -762,9 +741,7 @@ class AboutScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(24, 24, 24, 32),
         children: [
-          Center(
-            child: const CFlowIcon(size: 96),
-          ),
+          Center(child: const CFlowIcon(size: 96)),
           const SizedBox(height: 18),
           const Center(
             child: Text(

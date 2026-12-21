@@ -214,4 +214,29 @@ void main() {
     expect(find.text('No chats yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('all chat wallpapers and tick states render', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: Column(
+              children: [
+                for (var i = 0; i < Wallpapers.names.length; i++)
+                  SizedBox(
+                    height: 120,
+                    child: ChatWallpaper(index: i, child: Text('wp$i')),
+                  ),
+                const Ticks(state: TickState.sent),
+                const Ticks(state: TickState.delivered),
+                const Ticks(state: TickState.read),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.text('wp0'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
