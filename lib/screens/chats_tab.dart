@@ -9,6 +9,7 @@ import '../models/models.dart';
 import '../services/chat_service.dart';
 import 'call_launcher.dart';
 import 'chat_screen.dart';
+import 'auth_screens.dart';
 import 'group_screens.dart';
 
 class ChatsTab extends StatefulWidget {
@@ -115,6 +116,9 @@ class _ChatsTabState extends State<ChatsTab> {
                             case 'settings':
                               widget.onOpenSettings?.call();
                               break;
+                            case 'logout':
+                              _confirmLogout(context);
+                              break;
                           }
                         },
                         itemBuilder: (_) => const [
@@ -133,6 +137,24 @@ class _ChatsTabState extends State<ChatsTab> {
                           PopupMenuItem(
                             value: 'settings',
                             child: Text('Settings'),
+                          ),
+                          PopupMenuDivider(),
+                          PopupMenuItem(
+                            value: 'logout',
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.logout,
+                                  color: FlowColors.danger,
+                                  size: 20,
+                                ),
+                                SizedBox(width: 10),
+                                Text(
+                                  'Log out',
+                                  style: TextStyle(color: FlowColors.danger),
+                                ),
+                              ],
+                            ),
                           ),
                         ],
                       ),
@@ -890,5 +912,30 @@ class _HeaderGlassButton extends StatelessWidget {
         onPressed: onPressed,
       ),
     );
+  }
+}
+
+Future<void> _confirmLogout(BuildContext context) async {
+  final session = Get.find<SessionController>();
+  final ok = await showDialog<bool>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Log out?'),
+      content: const Text('You will need to log in again to chat.'),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(ctx, false),
+          child: const Text('Cancel'),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(ctx, true),
+          child: const Text('Log out'),
+        ),
+      ],
+    ),
+  );
+  if (ok == true) {
+    await session.logout();
+    Get.offAll(() => const WelcomeScreen());
   }
 }
