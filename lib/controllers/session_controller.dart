@@ -70,6 +70,13 @@ class SessionController extends GetxController with WidgetsBindingObserver {
       box.read<int>('wallpaper_$chatId') ?? defaultWallpaper.value;
   void setWallpaper(String chatId, int index) =>
       box.write('wallpaper_$chatId', index);
+  String? customWallpaperFor(String chatId) =>
+      box.read<String>('wallpaper_custom_$chatId');
+  void setCustomWallpaper(String chatId, String base64Image) {
+    box.write('wallpaper_custom_$chatId', base64Image);
+    box.write('wallpaper_$chatId', -1);
+  }
+
   void setDefaultWallpaper(int index) {
     defaultWallpaper.value = index;
     box.write('wallpaper_default', index);

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -480,22 +481,48 @@ class UnreadBadge extends StatelessWidget {
 class ChatWallpaper extends StatelessWidget {
   final int index;
   final Widget? child;
-  const ChatWallpaper({super.key, required this.index, this.child});
+
+  /// Base64 gallery image when index == -1 (user's own wallpaper).
+  final String? customImage;
+  const ChatWallpaper({
+    super.key,
+    required this.index,
+    this.child,
+    this.customImage,
+  });
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: Wallpapers.colors(index, dark),
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+    if (index < 0 && customImage != null && customImage!.isNotEmpty) {
+      return ClipRect(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.memory(base64Decode(customImage!), fit: BoxFit.cover),
+            Container(
+              color: (dark ? Colors.black : Colors.white).withValues(
+                alpha: 0.25,
+              ),
+            ),
+            ?child,
+          ],
         ),
-      ),
-      child: CustomPaint(
-        painter: _WallpaperPatternPainter(index, dark),
-        child: child,
+      );
+    }
+    return ClipRect(
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: Wallpapers.colors(index, dark),
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        child: CustomPaint(
+          painter: _WallpaperPatternPainter(index, dark),
+          child: child,
+        ),
       ),
     );
   }
@@ -572,6 +599,7 @@ class _WallpaperPatternPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.clipRect(Offset.zero & size);
     final pattern = Wallpapers.patterns[index % Wallpapers.patterns.length];
     final accent = Wallpapers.accent(index, dark);
     // Soft mesh-gradient blobs in theme colours, under the motif layer,
@@ -1037,6 +1065,186 @@ class _WallpaperPatternPainter extends CustomPainter {
                 paint,
               );
               canvas.drawCircle(Offset.zero, 5, paint);
+          }
+          canvas.restore();
+        }
+      }
+      return;
+    }
+
+    // ---- Themed premium designs 23-30 (stars/cars/cricket/...) ----
+    if (pattern >= 23) {
+      const cell = 110.0;
+      var row = 0;
+      for (var y = cell / 2; y < size.height + cell; y += cell, row++) {
+        var col = 0;
+        for (
+          var x = cell / 2 + (row.isOdd ? cell / 2 : 0);
+          x < size.width + cell;
+          x += cell, col++
+        ) {
+          final c = Offset(
+            x + _jitter(col, row, 14),
+            y + _jitter(row, col, 14),
+          );
+          final main = (row + col).isEven ? accent : glow;
+          canvas.save();
+          canvas.translate(c.dx, c.dy);
+          canvas.rotate(_jitter(col, row, 0.22));
+          switch (pattern) {
+            case 23: // Starry Night
+              _star(canvas, Offset.zero, 17, fillP(main, 0.30));
+              _star(canvas, const Offset(26, 18), 8, fillP(glow, 0.28));
+              canvas.drawCircle(
+                const Offset(-24, -16),
+                2.4,
+                fillP(accent, 0.35),
+              );
+              break;
+            case 24: // Speed Cars
+              final body = Path()
+                ..moveTo(-30, 8)
+                ..quadraticBezierTo(-28, -4, -14, -6)
+                ..quadraticBezierTo(-6, -17, 6, -16)
+                ..quadraticBezierTo(20, -14, 28, -4)
+                ..quadraticBezierTo(32, 2, 30, 8)
+                ..close();
+              canvas.drawPath(body, fillP(main, 0.26));
+              canvas.drawLine(
+                const Offset(-34, 14),
+                const Offset(34, 14),
+                line(main, 0.30, 2),
+              );
+              for (final wx in [-17.0, 17.0]) {
+                canvas.drawCircle(Offset(wx, 10), 6.5, fillP(main, 0.42));
+                canvas.drawCircle(
+                  Offset(wx, 10),
+                  2.6,
+                  fillP(Colors.white, 0.7),
+                );
+              }
+              break;
+            case 25: // Cricket Fever: bat, ball, stumps
+              canvas.save();
+              canvas.rotate(-0.6);
+              canvas.drawRRect(
+                RRect.fromRectAndRadius(
+                  Rect.fromCenter(
+                    center: const Offset(0, 8),
+                    width: 15,
+                    height: 44,
+                  ),
+                  const Radius.circular(6),
+                ),
+                fillP(main, 0.28),
+              );
+              canvas.drawRect(
+                Rect.fromCenter(
+                  center: const Offset(0, -24),
+                  width: 6,
+                  height: 22,
+                ),
+                fillP(main, 0.40),
+              );
+              canvas.restore();
+              canvas.drawCircle(const Offset(24, 16), 10, fillP(glow, 0.38));
+              canvas.drawArc(
+                Rect.fromCircle(center: const Offset(24, 16), radius: 10),
+                -1.1,
+                2.2,
+                false,
+                line(Colors.white, 0.75, 1.4),
+              );
+              for (var i = -1; i <= 1; i++) {
+                canvas.drawLine(
+                  Offset(-26 + i * 7.0, -20),
+                  Offset(-26 + i * 7.0, 12),
+                  line(main, 0.34, 3),
+                );
+              }
+              break;
+            case 26: // Football Arena
+              canvas.drawCircle(Offset.zero, 21, fillP(Colors.white, 0.55));
+              canvas.drawCircle(Offset.zero, 21, line(main, 0.38, 1.8));
+              final pent = Path();
+              for (var k = 0; k < 5; k++) {
+                final a = -math.pi / 2 + k * math.pi * 2 / 5;
+                final pt = Offset(math.cos(a) * 8, math.sin(a) * 8);
+                if (k == 0) {
+                  pent.moveTo(pt.dx, pt.dy);
+                } else {
+                  pent.lineTo(pt.dx, pt.dy);
+                }
+              }
+              pent.close();
+              canvas.drawPath(pent, fillP(main, 0.45));
+              for (var k = 0; k < 5; k++) {
+                final a = -math.pi / 2 + k * math.pi * 2 / 5;
+                canvas.drawLine(
+                  Offset(math.cos(a) * 8, math.sin(a) * 8),
+                  Offset(math.cos(a) * 20, math.sin(a) * 20),
+                  line(main, 0.38, 1.4),
+                );
+              }
+              break;
+            case 27: // Space Trip: planet + rocket trail
+              canvas.drawCircle(Offset.zero, 16, fillP(main, 0.30));
+              canvas.drawOval(
+                Rect.fromCenter(center: Offset.zero, width: 58, height: 17),
+                line(glow, 0.38, 2.4),
+              );
+              _star(canvas, const Offset(30, -24), 8, fillP(glow, 0.34));
+              canvas.drawCircle(const Offset(-30, 22), 2.4, fillP(accent, 0.4));
+              break;
+            case 28: // Music Beats
+              canvas.drawLine(
+                const Offset(8, -20),
+                const Offset(8, 12),
+                line(main, 0.4, 2.6),
+              );
+              canvas.drawLine(
+                const Offset(8, -20),
+                const Offset(24, -14),
+                line(main, 0.4, 2.6),
+              );
+              canvas.drawLine(
+                const Offset(24, -14),
+                const Offset(24, 8),
+                line(main, 0.4, 2.6),
+              );
+              canvas.drawCircle(const Offset(1, 14), 7, fillP(main, 0.38));
+              canvas.drawCircle(const Offset(17, 10), 7, fillP(glow, 0.38));
+              break;
+            case 29: // Gaming Zone: controller
+              canvas.drawRRect(
+                RRect.fromRectAndRadius(
+                  Rect.fromCenter(center: Offset.zero, width: 54, height: 32),
+                  const Radius.circular(16),
+                ),
+                fillP(main, 0.26),
+              );
+              canvas.drawLine(
+                const Offset(-16, -6),
+                const Offset(-16, 6),
+                line(Colors.white, 0.75, 3),
+              );
+              canvas.drawLine(
+                const Offset(-22, 0),
+                const Offset(-10, 0),
+                line(Colors.white, 0.75, 3),
+              );
+              for (final o in [
+                const Offset(14, -6),
+                const Offset(22, 2),
+                const Offset(6, 2),
+              ]) {
+                canvas.drawCircle(o, 3.4, fillP(glow, 0.55));
+              }
+              break;
+            default: // Love Hearts
+              _heart(canvas, Offset.zero, 18, fillP(main, 0.30));
+              _heart(canvas, const Offset(26, 16), 10, fillP(glow, 0.28));
+              _heart(canvas, const Offset(-26, -14), 8, fillP(accent, 0.26));
           }
           canvas.restore();
         }

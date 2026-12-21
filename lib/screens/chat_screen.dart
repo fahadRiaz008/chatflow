@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -684,33 +685,86 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              Wrap(
-                spacing: 14,
-                runSpacing: 14,
-                children: [
-                  for (var i = 0; i < Wallpapers.names.length; i++)
-                    InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () {
-                        session.setWallpaper(chatId, i);
-                        Navigator.pop(ctx);
-                        setState(() {});
-                      },
-                      child: Column(
-                        children: [
-                          WallpaperThumb(
-                            index: i,
-                            selected: session.wallpaperFor(chatId) == i,
-                          ),
-                          const SizedBox(height: 5),
-                          Text(
-                            Wallpapers.names[i],
-                            style: const TextStyle(fontSize: 12),
-                          ),
-                        ],
+              Flexible(
+                child: SingleChildScrollView(
+                  child: Wrap(
+                    spacing: 14,
+                    runSpacing: 14,
+                    children: [
+                      InkWell(
+                        borderRadius: BorderRadius.circular(16),
+                        onTap: () async {
+                          Navigator.pop(ctx);
+                          final picked = await ImagePicker().pickImage(
+                            source: ImageSource.gallery,
+                            maxWidth: 1200,
+                            imageQuality: 80,
+                          );
+                          if (picked == null) return;
+                          final bytes = await picked.readAsBytes();
+                          session.setCustomWallpaper(
+                            chatId,
+                            base64Encode(bytes),
+                          );
+                          if (mounted) setState(() {});
+                          flowSnack(
+                            'Wallpaper set',
+                            'Your gallery photo is now this chat\'s wallpaper.',
+                          );
+                        },
+                        child: Column(
+                          children: [
+                            Container(
+                              width: 64,
+                              height: 88,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(16),
+                                gradient: LinearGradient(
+                                  colors: [
+                                    FlowThemes.current.primary,
+                                    FlowThemes.current.gradientEnd,
+                                  ],
+                                ),
+                              ),
+                              child: const Icon(
+                                Icons.photo_library_rounded,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            const Text(
+                              'My gallery',
+                              style: TextStyle(fontSize: 12),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                ],
+                      for (var i = 0; i < Wallpapers.names.length; i++)
+                        InkWell(
+                          borderRadius: BorderRadius.circular(16),
+                          onTap: () {
+                            session.setWallpaper(chatId, i);
+                            Navigator.pop(ctx);
+                            setState(() {});
+                          },
+                          child: Column(
+                            children: [
+                              WallpaperThumb(
+                                index: i,
+                                selected: session.wallpaperFor(chatId) == i,
+                              ),
+                              const SizedBox(height: 5),
+                              Text(
+                                Wallpapers.names[i],
+                                style: const TextStyle(fontSize: 12),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
@@ -912,6 +966,7 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           body: ChatWallpaper(
             index: session.wallpaperFor(chatId),
+            customImage: session.customWallpaperFor(chatId),
             child: Column(
               children: [
                 if (widget.target.isGroup)

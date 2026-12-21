@@ -378,10 +378,39 @@ class Wallpapers {
     'Star Atlas',
     'Folded Satin',
     'Pocket Doodles',
+    'Starry Night',
+    'Speed Cars',
+    'Cricket Fever',
+    'Football Arena',
+    'Space Trip',
+    'Music Beats',
+    'Gaming Zone',
+    'Love Hearts',
   ];
 
   /// Premium pattern ids in widgets.dart (11-22).
-  static const patterns = [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22];
+  static const patterns = [
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29,
+    30,
+  ];
 
   static List<Color> colors(int i, bool dark) {
     final t = FlowThemes.current;
