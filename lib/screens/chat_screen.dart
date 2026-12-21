@@ -1666,8 +1666,6 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                     border: highlighted
                         ? Border.all(color: FlowColors.amber, width: 2)
-                        : mine
-                        ? null
                         : Border.all(
                             color: Theme.of(
                               context,
@@ -1675,72 +1673,79 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.07),
-                        blurRadius: 5,
+                        color: Colors.black.withValues(alpha: 0.10),
+                        blurRadius: 4,
                         offset: const Offset(0, 1.5),
+                      ),
+                      BoxShadow(
+                        color: Colors.white.withValues(alpha: 0.55),
+                        blurRadius: 1,
+                        offset: const Offset(0, -0.5),
                       ),
                     ],
                   ),
                   child: Stack(
                     clipBehavior: Clip.none,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          DefaultTextStyle.merge(
-                            style: TextStyle(
-                              color: dark
-                                  ? Colors.white
-                                  : const Color(0xFF111B21),
+                      IntrinsicWidth(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            DefaultTextStyle.merge(
+                              style: TextStyle(
+                                color: dark
+                                    ? Colors.white
+                                    : const Color(0xFF111B21),
+                              ),
+                              child: content,
                             ),
-                            child: content,
-                          ),
-                          const SizedBox(height: 2),
-                          Align(
-                            alignment: Alignment.centerRight,
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (msg.starredBy(myUid))
-                                  const Padding(
-                                    padding: EdgeInsets.only(right: 4),
-                                    child: Icon(
-                                      Icons.star_rounded,
-                                      size: 13,
-                                      color: FlowColors.muted,
-                                    ),
-                                  ),
-                                if (msg.edited && !msg.deletedForEveryone)
-                                  const Padding(
-                                    padding: EdgeInsets.only(right: 4),
-                                    child: Text(
-                                      'edited',
-                                      style: TextStyle(
-                                        fontSize: 11,
+                            const SizedBox(height: 2),
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (msg.starredBy(myUid))
+                                    const Padding(
+                                      padding: EdgeInsets.only(right: 4),
+                                      child: Icon(
+                                        Icons.star_rounded,
+                                        size: 13,
                                         color: FlowColors.muted,
                                       ),
                                     ),
+                                  if (msg.edited && !msg.deletedForEveryone)
+                                    const Padding(
+                                      padding: EdgeInsets.only(right: 4),
+                                      child: Text(
+                                        'edited',
+                                        style: TextStyle(
+                                          fontSize: 11,
+                                          color: FlowColors.muted,
+                                        ),
+                                      ),
+                                    ),
+                                  Text(
+                                    msg.time == null
+                                        ? ''
+                                        : FlowUtils.timeOfDay(msg.time!),
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: dark
+                                          ? Colors.white.withValues(alpha: 0.65)
+                                          : const Color(0xFF667781),
+                                    ),
                                   ),
-                                Text(
-                                  msg.time == null
-                                      ? ''
-                                      : FlowUtils.timeOfDay(msg.time!),
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: dark
-                                        ? Colors.white.withValues(alpha: 0.65)
-                                        : const Color(0xFF667781),
-                                  ),
-                                ),
-                                if (tick != null) ...[
-                                  const SizedBox(width: 4),
-                                  Ticks(state: tick, size: 15),
+                                  if (tick != null) ...[
+                                    const SizedBox(width: 4),
+                                    Ticks(state: tick, size: 15),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                       if (reactions.isNotEmpty)
                         Positioned(
