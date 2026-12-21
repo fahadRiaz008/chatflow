@@ -22,7 +22,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 650), () {
+    Future.delayed(const Duration(milliseconds: 150), () {
       if (!mounted) return;
       final session = Get.find<SessionController>();
       Get.offAll(
@@ -43,7 +43,7 @@ class _SplashScreenState extends State<SplashScreen> {
               children: [
                 TweenAnimationBuilder<double>(
                   tween: Tween(begin: 0.7, end: 1),
-                  duration: const Duration(milliseconds: 800),
+                  duration: const Duration(milliseconds: 450),
                   curve: Curves.easeOutBack,
                   builder: (_, v, child) =>
                       Transform.scale(scale: v, child: child),
