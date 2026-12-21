@@ -1504,8 +1504,8 @@ class _ChatScreenState extends State<ChatScreen> {
     final mine = msg.senderId == myUid;
     final dark = Theme.of(context).brightness == Brightness.dark;
     final palette = FlowThemes.current;
-    final bubbleColor = dark ? const Color(0xFF1F2C34) : Colors.white;
-    final mineColor = dark ? const Color(0xFF005C4B) : const Color(0xFFD9FDD3);
+    final bubbleColor = dark ? palette.darkSurface : Colors.white;
+    final mineColor = dark ? palette.darkSurfaceHigh : palette.softBubble;
     final highlighted =
         _searchQuery.isNotEmpty &&
         msg.text.toLowerCase().contains(_searchQuery);
