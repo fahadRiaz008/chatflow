@@ -1613,3 +1613,149 @@ class DeferredWidget extends StatelessWidget {
     );
   }
 }
+
+/// Clean professional menu card anchored directly under the button
+/// that opened it (works on mobile and web two-pane).
+Future<String?> showFlowMenu(
+  BuildContext buttonContext, {
+  required List<(String, IconData, String)> items,
+  bool showLogout = false,
+}) async {
+  final palette = FlowThemes.current;
+  final dark = Theme.of(buttonContext).brightness == Brightness.dark;
+  final box = buttonContext.findRenderObject() as RenderBox?;
+  final overlay =
+      Overlay.of(buttonContext).context.findRenderObject() as RenderBox?;
+  var anchor = const Offset(16, 76);
+  if (box != null && overlay != null) {
+    anchor = box.localToGlobal(
+      Offset(box.size.width, box.size.height),
+      ancestor: overlay,
+    );
+  }
+  final screen = MediaQuery.sizeOf(buttonContext);
+  const cardWidth = 262.0;
+  final left = (anchor.dx - cardWidth).clamp(8.0, screen.width - cardWidth - 8);
+  final top = (anchor.dy + 8).clamp(8.0, screen.height - 120);
+  return showGeneralDialog<String>(
+    context: buttonContext,
+    barrierDismissible: true,
+    barrierLabel: 'Menu',
+    barrierColor: Colors.black.withValues(alpha: 0.22),
+    transitionDuration: const Duration(milliseconds: 190),
+    transitionBuilder: (_, anim, _, child) => FadeTransition(
+      opacity: anim,
+      child: ScaleTransition(
+        scale: Tween(
+          begin: 0.94,
+          end: 1.0,
+        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
+        alignment: Alignment.topRight,
+        child: child,
+      ),
+    ),
+    pageBuilder: (ctx, _, _) => Stack(
+      children: [
+        Positioned(
+          left: left,
+          top: top,
+          width: cardWidth,
+          child: Material(
+            color: Colors.transparent,
+            child: Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: (dark ? palette.darkSurface : Colors.white).withValues(
+                  alpha: 0.98,
+                ),
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(
+                  color: Colors.black.withValues(alpha: dark ? 0.2 : 0.06),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.20),
+                    blurRadius: 28,
+                    offset: const Offset(0, 12),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (final (value, icon, label) in items)
+                    _FlowMenuRow(
+                      icon: icon,
+                      label: label,
+                      color: palette.primaryDeep,
+                      onTap: () => Navigator.pop(ctx, value),
+                    ),
+                  if (showLogout) ...[
+                    const Divider(height: 14),
+                    _FlowMenuRow(
+                      icon: Icons.logout,
+                      label: 'Log out',
+                      color: FlowColors.danger,
+                      bold: true,
+                      onTap: () => Navigator.pop(ctx, 'logout'),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
+class _FlowMenuRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+  final bool bold;
+  final VoidCallback onTap;
+  const _FlowMenuRow({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+    this.bold = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+        child: Row(
+          children: [
+            Container(
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Icon(icon, size: 20, color: color),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: bold ? FontWeight.w700 : FontWeight.w600,
+                  color: bold ? color : null,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

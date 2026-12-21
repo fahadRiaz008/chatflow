@@ -928,10 +928,12 @@ class _ChatScreenState extends State<ChatScreen> {
                       icon: const Icon(Icons.call_outlined),
                       onPressed: () => _call(false),
                     ),
-                    IconButton(
-                      tooltip: 'More',
-                      icon: const Icon(Icons.more_vert),
-                      onPressed: () => _chatMoreMenu(blockedOther),
+                    Builder(
+                      builder: (btnCtx) => IconButton(
+                        tooltip: 'More',
+                        icon: const Icon(Icons.more_vert),
+                        onPressed: () => _chatMoreMenu(btnCtx, blockedOther),
+                      ),
                     ),
                   ],
           ),
@@ -1235,88 +1237,22 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   /// Clean professional floating menu card (same style app-wide).
-  Future<void> _chatMoreMenu(bool blockedOther) async {
-    final palette = FlowThemes.current;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final items = <(String, IconData, String)>[
-      (
-        'info',
-        Icons.info_outline_rounded,
-        widget.target.isGroup ? 'Group info' : 'View contact',
-      ),
-      ('search', Icons.search_rounded, 'Search'),
-      ('wallpaper', Icons.wallpaper_rounded, 'Wallpaper'),
-      ('disappearing', Icons.timer_outlined, 'Disappearing messages'),
-      ('clear', Icons.cleaning_services_outlined, 'Clear chat'),
-      if (!widget.target.isGroup)
-        ('block', Icons.block_rounded, blockedOther ? 'Unblock' : 'Block'),
-    ];
-    final choice = await showGeneralDialog<String>(
-      context: context,
-      barrierDismissible: true,
-      barrierLabel: 'Menu',
-      barrierColor: Colors.black.withValues(alpha: 0.25),
-      transitionDuration: const Duration(milliseconds: 200),
-      transitionBuilder: (_, anim, _, child) => FadeTransition(
-        opacity: anim,
-        child: SlideTransition(
-          position: Tween(
-            begin: const Offset(0.05, -0.03),
-            end: Offset.zero,
-          ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
-          child: child,
+  Future<void> _chatMoreMenu(BuildContext btnCtx, bool blockedOther) async {
+    final choice = await showFlowMenu(
+      btnCtx,
+      items: [
+        (
+          'info',
+          Icons.info_outline_rounded,
+          widget.target.isGroup ? 'Group info' : 'View contact',
         ),
-      ),
-      pageBuilder: (ctx, _, _) => Align(
-        alignment: Alignment.topRight,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 64, 12, 16),
-          child: Material(
-            color: Colors.transparent,
-            child: Container(
-              width: 262,
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: (dark ? palette.darkSurface : Colors.white).withValues(
-                  alpha: 0.97,
-                ),
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(
-                  color: Colors.black.withValues(alpha: dark ? 0.2 : 0.06),
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.18),
-                    blurRadius: 28,
-                    offset: const Offset(0, 12),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (final (value, icon, label) in items)
-                    ListTile(
-                      dense: true,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                      leading: Icon(icon, size: 21, color: palette.primaryDeep),
-                      title: Text(
-                        label,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w600,
-                          fontSize: 14.5,
-                        ),
-                      ),
-                      onTap: () => Navigator.pop(ctx, value),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
+        ('search', Icons.search_rounded, 'Search'),
+        ('wallpaper', Icons.wallpaper_rounded, 'Wallpaper'),
+        ('disappearing', Icons.timer_outlined, 'Disappearing messages'),
+        ('clear', Icons.cleaning_services_outlined, 'Clear chat'),
+        if (!widget.target.isGroup)
+          ('block', Icons.block_rounded, blockedOther ? 'Unblock' : 'Block'),
+      ],
     );
     if (choice != null && mounted) _menuAction(choice);
   }

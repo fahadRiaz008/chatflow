@@ -90,11 +90,13 @@ class _ChatsTabState extends State<ChatsTab> {
                       onPressed: () => Get.to(() => const ContactsScreen()),
                     ),
                     const SizedBox(width: 6),
-                    _HeaderGlassButton(
-                      tooltip: 'More',
-                      icon: Icons.more_vert,
-                      onPressed: () =>
-                          _modernMoreMenu(context, widget.onOpenSettings),
+                    Builder(
+                      builder: (btnCtx) => _HeaderGlassButton(
+                        tooltip: 'More',
+                        icon: Icons.more_vert,
+                        onPressed: () =>
+                            _modernMoreMenu(btnCtx, widget.onOpenSettings),
+                      ),
                     ),
                   ],
                 ),
@@ -885,113 +887,16 @@ Future<void> _modernMoreMenu(
   BuildContext context,
   VoidCallback? onOpenSettings,
 ) async {
-  final palette = FlowThemes.current;
-  final dark = Theme.of(context).brightness == Brightness.dark;
-  final choice = await showGeneralDialog<String>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: 'Menu',
-    barrierColor: Colors.black.withValues(alpha: 0.25),
-    transitionDuration: const Duration(milliseconds: 220),
-    transitionBuilder: (_, anim, _, child) => FadeTransition(
-      opacity: anim,
-      child: SlideTransition(
-        position: Tween(
-          begin: const Offset(0.06, -0.04),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: anim, curve: Curves.easeOutCubic)),
-        child: child,
-      ),
-    ),
-    pageBuilder: (ctx, _, _) => Align(
-      alignment: Alignment.topRight,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 76, 16, 16),
-        child: Material(
-          color: Colors.transparent,
-          child: Container(
-            width: 264,
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: (dark ? palette.darkSurface : Colors.white).withValues(
-                alpha: 0.94,
-              ),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: dark ? 0.12 : 0.6),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: palette.primaryDeep.withValues(alpha: 0.28),
-                  blurRadius: 32,
-                  offset: const Offset(0, 14),
-                ),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final (value, icon, label) in [
-                  ('group', Icons.group_add_rounded, 'New group'),
-                  ('broadcast', Icons.campaign_rounded, 'New broadcast'),
-                  ('starred', Icons.star_rounded, 'Starred messages'),
-                  ('archived', Icons.archive_rounded, 'Archived'),
-                  ('settings', Icons.settings_rounded, 'Settings'),
-                ])
-                  ListTile(
-                    dense: true,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    leading: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [palette.primary, palette.gradientEnd],
-                        ),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Icon(icon, color: Colors.white, size: 18),
-                    ),
-                    title: Text(
-                      label,
-                      style: const TextStyle(fontWeight: FontWeight.w600),
-                    ),
-                    onTap: () => Navigator.pop(ctx, value),
-                  ),
-                const Divider(height: 14),
-                ListTile(
-                  dense: true,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  leading: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: FlowColors.danger.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.logout,
-                      color: FlowColors.danger,
-                      size: 18,
-                    ),
-                  ),
-                  title: const Text(
-                    'Log out',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      color: FlowColors.danger,
-                    ),
-                  ),
-                  onTap: () => Navigator.pop(ctx, 'logout'),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    ),
+  final choice = await showFlowMenu(
+    context,
+    showLogout: true,
+    items: const [
+      ('group', Icons.group_add_rounded, 'New group'),
+      ('broadcast', Icons.campaign_rounded, 'New broadcast'),
+      ('starred', Icons.star_rounded, 'Starred messages'),
+      ('archived', Icons.archive_rounded, 'Archived'),
+      ('settings', Icons.settings_rounded, 'Settings'),
+    ],
   );
   if (!context.mounted || choice == null) return;
   switch (choice) {
