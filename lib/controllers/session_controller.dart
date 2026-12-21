@@ -8,7 +8,7 @@ import 'package:get_storage/get_storage.dart';
 
 import '../core/theme.dart';
 import '../models/models.dart';
-import '../screens/calls_screens.dart';
+import '../screens/calls_screens.dart' deferred as calls;
 import '../services/chat_service.dart';
 
 class SessionController extends GetxController with WidgetsBindingObserver {
@@ -127,8 +127,12 @@ class SessionController extends GetxController with WidgetsBindingObserver {
             }
             if (_incomingShownFor == call.id) continue;
             _incomingShownFor = call.id;
-            Get.to(() => IncomingCallScreen(callId: call.id))?.then((_) {
-              if (_incomingShownFor == call.id) _incomingShownFor = null;
+            calls.loadLibrary().then((_) {
+              Get.to(() => calls.IncomingCallScreen(callId: call.id))?.then((
+                _,
+              ) {
+                if (_incomingShownFor == call.id) _incomingShownFor = null;
+              });
             });
             break;
           }

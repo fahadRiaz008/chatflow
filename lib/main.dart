@@ -10,8 +10,11 @@ import 'screens/auth_screens.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await GetStorage.init();
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  // Parallel init: first frame sooner on slow connections.
+  await Future.wait([
+    GetStorage.init(),
+    Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform),
+  ]);
   Get.put(SessionController(), permanent: true);
   runApp(const ChatFlowApp());
 }

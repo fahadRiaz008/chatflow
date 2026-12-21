@@ -6,7 +6,7 @@ import '../core/theme.dart';
 import '../core/widgets.dart';
 import '../models/models.dart';
 import '../services/chat_service.dart';
-import 'calls_screens.dart';
+import 'calls_screens.dart' deferred as calls;
 import 'chat_screen.dart';
 import 'chats_tab.dart';
 import 'settings_screens.dart';
@@ -34,7 +34,10 @@ class _HomeShellState extends State<HomeShell> {
       case 1:
         return const UpdatesTab();
       case 2:
-        return const CallsTab();
+        return DeferredWidget(
+          load: calls.loadLibrary,
+          builder: () => calls.CallsTab(),
+        );
       case 3:
         return const SettingsTab();
       default:
@@ -167,7 +170,9 @@ class _HomeShellState extends State<HomeShell> {
                           const Text(
                             'ChatFlow Web',
                             style: TextStyle(
-                                fontSize: 22, fontWeight: FontWeight.w800),
+                              fontSize: 22,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
                           const SizedBox(height: 8),
                           Text(
@@ -175,10 +180,9 @@ class _HomeShellState extends State<HomeShell> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               height: 1.45,
-                              color: Theme.of(context)
-                                  .colorScheme
-                                  .onSurface
-                                  .withValues(alpha: 0.6),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.onSurface.withValues(alpha: 0.6),
                             ),
                           ),
                         ],

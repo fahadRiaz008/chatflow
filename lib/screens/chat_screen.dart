@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -10,7 +9,6 @@ import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:record/record.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:video_player/video_player.dart';
 
 import '../controllers/session_controller.dart';
 import '../core/theme.dart';
@@ -19,9 +17,11 @@ import '../core/widgets.dart';
 import '../models/models.dart';
 import '../services/chat_service.dart';
 import '../services/cloudinary_service.dart';
-import 'calls_screens.dart';
+import 'call_launcher.dart';
 import 'group_screens.dart';
-import 'vibe_room.dart';
+import 'emoji_panel.dart' deferred as emoji_panel;
+import 'video_viewer.dart' deferred as video_viewer;
+import 'vibe_room.dart' deferred as vibe_room;
 
 /// Open a chat: embedded in the right pane on wide screens, pushed on mobile.
 void openChat(BuildContext context, ChatTarget target) {
@@ -668,8 +668,9 @@ class _ChatScreenState extends State<ChatScreen> {
               Text(
                 'Pick a cute texture for this chat.',
                 style: TextStyle(
-                  color: Theme.of(context).colorScheme.onSurface
-                      .withValues(alpha: 0.6),
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.6),
                 ),
               ),
               const SizedBox(height: 16),
@@ -900,7 +901,13 @@ class _ChatScreenState extends State<ChatScreen> {
             child: Column(
               children: [
                 if (widget.target.isGroup)
-                  VibeRoomStrip(chatId: chatId, groupName: title),
+                  DeferredWidget(
+                    load: vibe_room.loadLibrary,
+                    builder: () => vibe_room.VibeRoomStrip(
+                      chatId: chatId,
+                      groupName: title,
+                    ),
+                  ),
                 Expanded(child: _messageList(other)),
                 if (blockedOther)
                   _blockedBar(other!)
@@ -911,12 +918,14 @@ class _ChatScreenState extends State<ChatScreen> {
                   if (_showEmoji)
                     SizedBox(
                       height: 300,
-                      child: EmojiPicker(
-                        onEmojiSelected: (_, emoji) {
-                          textCtrl.text += emoji.emoji;
-                          _onTextChanged();
-                        },
-                        config: const Config(),
+                      child: DeferredWidget(
+                        load: emoji_panel.loadLibrary,
+                        builder: () => emoji_panel.EmojiPanel(
+                          onEmoji: (emoji) {
+                            textCtrl.text += emoji;
+                            _onTextChanged();
+                          },
+                        ),
                       ),
                     ),
                 ],
@@ -1107,8 +1116,9 @@ class _ChatScreenState extends State<ChatScreen> {
   }) {
     final mine = msg.senderId == myUid;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final bubbleColor = Theme.of(context).colorScheme.surface
-        .withValues(alpha: dark ? 0.72 : 0.82);
+    final bubbleColor = Theme.of(
+      context,
+    ).colorScheme.surface.withValues(alpha: dark ? 0.72 : 0.82);
     final highlighted =
         _searchQuery.isNotEmpty &&
         msg.text.toLowerCase().contains(_searchQuery);
@@ -1278,8 +1288,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         : mine
                         ? null
                         : Border.all(
-                            color: Theme.of(context).colorScheme.outlineVariant
-                                .withValues(alpha: 0.7),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.outlineVariant.withValues(alpha: 0.7),
                           ),
                     boxShadow: [
                       BoxShadow(
@@ -1479,7 +1490,10 @@ class _ChatScreenState extends State<ChatScreen> {
         );
       case 'video':
         return InkWell(
-          onTap: () => Get.to(() => _VideoViewer(url: msg.fileUrl)),
+          onTap: () async {
+            await video_viewer.loadLibrary();
+            Get.to(() => video_viewer.VideoViewer(url: msg.fileUrl));
+          },
           child: Container(
             width: 260,
             height: 170,
@@ -2169,91 +2183,6 @@ class _ImageViewer extends StatelessWidget {
         ],
       ),
       body: Center(child: InteractiveViewer(child: Image.network(url))),
-    );
-  }
-}
-
-class _VideoViewer extends StatefulWidget {
-  final String url;
-  const _VideoViewer({required this.url});
-  @override
-  State<_VideoViewer> createState() => _VideoViewerState();
-}
-
-class _VideoViewerState extends State<_VideoViewer> {
-  late final VideoPlayerController _ctrl = VideoPlayerController.networkUrl(
-    Uri.parse(widget.url),
-  );
-  bool _ready = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl.initialize().then((_) {
-      if (mounted) {
-        setState(() => _ready = true);
-        _ctrl.play();
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        backgroundColor: Colors.black,
-        foregroundColor: Colors.white,
-      ),
-      body: Center(
-        child: _ready
-            ? Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  AspectRatio(
-                    aspectRatio: _ctrl.value.aspectRatio,
-                    child: VideoPlayer(_ctrl),
-                  ),
-                  const SizedBox(height: 14),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        icon: Icon(
-                          _ctrl.value.isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          color: Colors.white,
-                          size: 34,
-                        ),
-                        onPressed: () => setState(
-                          () => _ctrl.value.isPlaying
-                              ? _ctrl.pause()
-                              : _ctrl.play(),
-                        ),
-                      ),
-                      SizedBox(
-                        width: 220,
-                        child: VideoProgressIndicator(
-                          _ctrl,
-                          allowScrubbing: true,
-                          colors: VideoProgressColors(
-                            playedColor: FlowColors.emerald,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              )
-            : const CircularProgressIndicator(color: Colors.white),
-      ),
     );
   }
 }

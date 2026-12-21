@@ -22,51 +22,66 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(milliseconds: 1600), () {
+    Future.delayed(const Duration(milliseconds: 650), () {
       if (!mounted) return;
       final session = Get.find<SessionController>();
-      Get.offAll(() =>
-          session.isLoggedIn ? const HomeShell() : const WelcomeScreen());
+      Get.offAll(
+        () => session.isLoggedIn ? const HomeShell() : const WelcomeScreen(),
+      );
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(children: [
-        const Positioned.fill(child: FlowWaves(opacity: 0.2)),
-        Center(
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0.7, end: 1),
-              duration: const Duration(milliseconds: 800),
-              curve: Curves.easeOutBack,
-              builder: (_, v, child) => Transform.scale(scale: v, child: child),
-              child: const CFlowIcon(size: 112),
-            ),
-            const SizedBox(height: 22),
-            const Text('ChatFlow',
-                style: TextStyle(
+      body: Stack(
+        children: [
+          const Positioned.fill(child: FlowWaves(opacity: 0.2)),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0.7, end: 1),
+                  duration: const Duration(milliseconds: 800),
+                  curve: Curves.easeOutBack,
+                  builder: (_, v, child) =>
+                      Transform.scale(scale: v, child: child),
+                  child: const CFlowIcon(size: 112),
+                ),
+                const SizedBox(height: 22),
+                const Text(
+                  'ChatFlow',
+                  style: TextStyle(
                     fontSize: 34,
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -0.5)),
-            const SizedBox(height: 6),
-            Text('Chat. Call. Flow.',
-                style: TextStyle(
-                    color: Theme.of(context)
-                        .colorScheme
-                        .onSurface
-                        .withValues(alpha: 0.6),
-                    fontSize: 15)),
-            SizedBox(height: 30),
-            SizedBox(
-                width: 26,
-                height: 26,
-                child: CircularProgressIndicator(
-                    strokeWidth: 2.6, color: FlowColors.emerald)),
-          ]),
-        ),
-      ]),
+                    letterSpacing: -0.5,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  'Chat. Call. Flow.',
+                  style: TextStyle(
+                    color: Theme.of(
+                      context,
+                    ).colorScheme.onSurface.withValues(alpha: 0.6),
+                    fontSize: 15,
+                  ),
+                ),
+                SizedBox(height: 30),
+                SizedBox(
+                  width: 26,
+                  height: 26,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.6,
+                    color: FlowColors.emerald,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -76,83 +91,104 @@ class WelcomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 900;
-    final hero = Stack(children: [
-      const Positioned.fill(child: FlowWaves(opacity: 0.22)),
-      Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment:
-              wide ? CrossAxisAlignment.start : CrossAxisAlignment.center,
-          children: [
-            const CFlowIcon(size: 92),
-            const SizedBox(height: 24),
-            const Text('Welcome to ChatFlow',
+    final hero = Stack(
+      children: [
+        const Positioned.fill(child: FlowWaves(opacity: 0.22)),
+        Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: wide
+                ? CrossAxisAlignment.start
+                : CrossAxisAlignment.center,
+            children: [
+              const CFlowIcon(size: 92),
+              const SizedBox(height: 24),
+              const Text(
+                'Welcome to ChatFlow',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: -0.4)),
-            const SizedBox(height: 10),
-            Text(
-              'Fast, pretty messaging with groups, status\nand crystal-clear audio & video calls.',
-              textAlign: wide ? TextAlign.start : TextAlign.center,
-              style: TextStyle(
+                  fontSize: 30,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Fast, pretty messaging with groups, status\nand crystal-clear audio & video calls.',
+                textAlign: wide ? TextAlign.start : TextAlign.center,
+                style: TextStyle(
                   height: 1.45,
-                  color: Theme.of(context)
-                      .colorScheme
-                      .onSurface
-                      .withValues(alpha: 0.65)),
-            ),
-          ],
+                  color: Theme.of(
+                    context,
+                  ).colorScheme.onSurface.withValues(alpha: 0.65),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
-    ]);
+      ],
+    );
     final actions = Padding(
       padding: const EdgeInsets.all(28),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        SizedBox(
-          width: double.infinity,
-          child: FilledButton(
-            onPressed: () => Get.to(() => const SignupScreen()),
-            child: const Text('Create account'),
-          ),
-        ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          child: OutlinedButton(
-            style: OutlinedButton.styleFrom(
-              minimumSize: Size(0, 52),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(26)),
-              side: BorderSide(color: FlowColors.emerald, width: 1.4),
-              foregroundColor: FlowColors.emeraldDeep,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton(
+              onPressed: () => Get.to(() => const SignupScreen()),
+              child: const Text('Create account'),
             ),
-            onPressed: () => Get.to(() => const LoginScreen()),
-            child: const Text('I already have an account',
-                style: TextStyle(fontWeight: FontWeight.w700)),
           ),
-        ),
-        const SizedBox(height: 14),
-        Text('By continuing you agree to ChatFlow Terms & Privacy Policy.',
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                minimumSize: Size(0, 52),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(26),
+                ),
+                side: BorderSide(color: FlowColors.emerald, width: 1.4),
+                foregroundColor: FlowColors.emeraldDeep,
+              ),
+              onPressed: () => Get.to(() => const LoginScreen()),
+              child: const Text(
+                'I already have an account',
+                style: TextStyle(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Text(
+            'By continuing you agree to ChatFlow Terms & Privacy Policy.',
             textAlign: TextAlign.center,
             style: TextStyle(
-                fontSize: 12,
-                color: Theme.of(context)
-                    .colorScheme
-                    .onSurface
-                    .withValues(alpha: 0.5))),
-      ]),
+              fontSize: 12,
+              color: Theme.of(
+                context,
+              ).colorScheme.onSurface.withValues(alpha: 0.5),
+            ),
+          ),
+        ],
+      ),
     );
     return Scaffold(
       body: SafeArea(
         child: wide
-            ? Row(children: [
-                Expanded(child: hero),
-                SizedBox(width: 440, child: Center(child: actions)),
-              ])
-            : Column(children: [Expanded(child: hero), actions]),
+            ? Row(
+                children: [
+                  Expanded(child: hero),
+                  SizedBox(width: 440, child: Center(child: actions)),
+                ],
+              )
+            : Column(
+                children: [
+                  Expanded(child: hero),
+                  actions,
+                ],
+              ),
       ),
     );
   }
@@ -165,32 +201,40 @@ Widget _authShell({
 }) {
   return Scaffold(
     appBar: AppBar(backgroundColor: Colors.transparent),
-    body: Stack(children: [
-      const Positioned.fill(child: FlowWaves(opacity: 0.1)),
-      SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 440),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Text(title,
+    body: Stack(
+      children: [
+        const Positioned.fill(child: FlowWaves(opacity: 0.1)),
+        SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      title,
                       style: const TextStyle(
-                          fontSize: 28, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 6),
-                  Text(subtitle,
-                      style: const TextStyle(color: FlowColors.muted)),
-                  const SizedBox(height: 26),
-                  form,
-                ],
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(color: FlowColors.muted),
+                    ),
+                    const SizedBox(height: 26),
+                    form,
+                  ],
+                ),
               ),
             ),
           ),
         ),
-      ),
-    ]),
+      ],
+    ),
   );
 }
 
@@ -215,13 +259,19 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     if (email.text.trim().isEmpty || password.text.isEmpty) {
-      flowSnack('Missing details', 'Enter your email and password.', error: true);
+      flowSnack(
+        'Missing details',
+        'Enter your email and password.',
+        error: true,
+      );
       return;
     }
     setState(() => busy = true);
     try {
       await FirebaseAuth.instance.signInWithEmailAndPassword(
-          email: email.text.trim(), password: password.text);
+        email: email.text.trim(),
+        password: password.text,
+      );
       await Get.find<SessionController>().setPresence(true);
       Get.offAll(() => const HomeShell());
     } on FirebaseAuthException catch (e) {
@@ -233,14 +283,21 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _reset() async {
     if (email.text.trim().isEmpty) {
-      flowSnack('Email needed', 'Type your email first, then tap Forgot password.',
-          error: true);
+      flowSnack(
+        'Email needed',
+        'Type your email first, then tap Forgot password.',
+        error: true,
+      );
       return;
     }
     try {
-      await FirebaseAuth.instance
-          .sendPasswordResetEmail(email: email.text.trim());
-      flowSnack('Email sent', 'Password reset link sent to ${email.text.trim()}');
+      await FirebaseAuth.instance.sendPasswordResetEmail(
+        email: email.text.trim(),
+      );
+      flowSnack(
+        'Email sent',
+        'Password reset link sent to ${email.text.trim()}',
+      );
     } on FirebaseAuthException catch (e) {
       flowSnack('Could not send', e.message ?? e.code, error: true);
     }
@@ -251,59 +308,77 @@ class _LoginScreenState extends State<LoginScreen> {
     return _authShell(
       title: 'Welcome back',
       subtitle: 'Log in to continue your conversations.',
-      form: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        TextField(
-          controller: email,
-          keyboardType: TextInputType.emailAddress,
-          autofillHints: const [AutofillHints.email],
-          decoration: const InputDecoration(
-              labelText: 'Email', prefixIcon: Icon(Icons.mail_outline_rounded)),
-        ),
-        const SizedBox(height: 14),
-        TextField(
-          controller: password,
-          obscureText: obscure,
-          autofillHints: const [AutofillHints.password],
-          onSubmitted: (_) => _login(),
-          decoration: InputDecoration(
-            labelText: 'Password',
-            prefixIcon: const Icon(Icons.lock_outline_rounded),
-            suffixIcon: IconButton(
-              icon: Icon(obscure
-                  ? Icons.visibility_outlined
-                  : Icons.visibility_off_outlined),
-              onPressed: () => setState(() => obscure = !obscure),
+      form: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: email,
+            keyboardType: TextInputType.emailAddress,
+            autofillHints: const [AutofillHints.email],
+            decoration: const InputDecoration(
+              labelText: 'Email',
+              prefixIcon: Icon(Icons.mail_outline_rounded),
             ),
           ),
-        ),
-        Align(
-          alignment: Alignment.centerRight,
-          child: TextButton(
-              onPressed: _reset, child: const Text('Forgot password?')),
-        ),
-        const SizedBox(height: 6),
-        FilledButton(
-          onPressed: busy ? null : _login,
-          child: busy
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2.4, color: Colors.white))
-              : const Text('Log in'),
-        ),
-        const SizedBox(height: 16),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('New to ChatFlow? '),
-          GestureDetector(
-            onTap: () => Get.off(() => SignupScreen()),
-            child: Text('Create account',
-                style: TextStyle(
-                    color: FlowColors.emeraldDeep,
-                    fontWeight: FontWeight.w700)),
+          const SizedBox(height: 14),
+          TextField(
+            controller: password,
+            obscureText: obscure,
+            autofillHints: const [AutofillHints.password],
+            onSubmitted: (_) => _login(),
+            decoration: InputDecoration(
+              labelText: 'Password',
+              prefixIcon: const Icon(Icons.lock_outline_rounded),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  obscure
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+                onPressed: () => setState(() => obscure = !obscure),
+              ),
+            ),
           ),
-        ]),
-      ]),
+          Align(
+            alignment: Alignment.centerRight,
+            child: TextButton(
+              onPressed: _reset,
+              child: const Text('Forgot password?'),
+            ),
+          ),
+          const SizedBox(height: 6),
+          FilledButton(
+            onPressed: busy ? null : _login,
+            child: busy
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text('Log in'),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('New to ChatFlow? '),
+              GestureDetector(
+                onTap: () => Get.off(() => SignupScreen()),
+                child: Text(
+                  'Create account',
+                  style: TextStyle(
+                    color: FlowColors.emeraldDeep,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -334,8 +409,10 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   Future<void> _pickPhoto() async {
-    final picked = await ImagePicker()
-        .pickImage(source: ImageSource.gallery, imageQuality: 82);
+    final picked = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 82,
+    );
     if (picked == null) return;
     photoBytes = await picked.readAsBytes();
     photoName = picked.name;
@@ -346,25 +423,35 @@ class _SignupScreenState extends State<SignupScreen> {
     if (name.text.trim().isEmpty ||
         email.text.trim().isEmpty ||
         password.text.length < 6) {
-      flowSnack('Check details',
-          'Name, email and a password of 6+ characters are required.',
-          error: true);
+      flowSnack(
+        'Check details',
+        'Name, email and a password of 6+ characters are required.',
+        error: true,
+      );
       return;
     }
     if (password.text != confirm.text) {
-      flowSnack('Passwords differ', 'Password and confirm password must match.',
-          error: true);
+      flowSnack(
+        'Passwords differ',
+        'Password and confirm password must match.',
+        error: true,
+      );
       return;
     }
     setState(() => busy = true);
     try {
       final cred = await FirebaseAuth.instance.createUserWithEmailAndPassword(
-          email: email.text.trim(), password: password.text);
+        email: email.text.trim(),
+        password: password.text,
+      );
       var photoUrl = '';
       if (photoBytes != null) {
         try {
           photoUrl = await CloudinaryService.upload(
-              bytes: photoBytes!, fileName: photoName, type: 'image');
+            bytes: photoBytes!,
+            fileName: photoName,
+            type: 'image',
+          );
         } catch (e) {
           flowSnack('Photo skipped', '$e');
         }
@@ -373,21 +460,21 @@ class _SignupScreenState extends State<SignupScreen> {
           .collection('users')
           .doc(cred.user!.uid)
           .set({
-        'name': name.text.trim(),
-        'email': email.text.trim(),
-        'profileImage': photoUrl,
-        'about': about.text.trim(),
-        'isOnline': true,
-        'lastSeen': FieldValue.serverTimestamp(),
-        'privacy': {
-          'lastSeen': true,
-          'photo': true,
-          'about': true,
-          'readReceipts': true,
-        },
-        'notifications': true,
-        'time': FieldValue.serverTimestamp(),
-      });
+            'name': name.text.trim(),
+            'email': email.text.trim(),
+            'profileImage': photoUrl,
+            'about': about.text.trim(),
+            'isOnline': true,
+            'lastSeen': FieldValue.serverTimestamp(),
+            'privacy': {
+              'lastSeen': true,
+              'photo': true,
+              'about': true,
+              'readReceipts': true,
+            },
+            'notifications': true,
+            'time': FieldValue.serverTimestamp(),
+          });
       Get.offAll(() => const HomeShell());
     } on FirebaseAuthException catch (e) {
       flowSnack('Sign up failed', e.message ?? e.code, error: true);
@@ -401,105 +488,135 @@ class _SignupScreenState extends State<SignupScreen> {
     return _authShell(
       title: 'Create your account',
       subtitle: 'Add a photo so friends recognise you.',
-      form: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Center(
-          child: Stack(children: [
-            CircleAvatar(
-              radius: 46,
-              backgroundColor: FlowColors.mintSoft,
-              backgroundImage:
-                  photoBytes != null ? MemoryImage(photoBytes!) : null,
-              child: photoBytes == null
-                  ? Icon(Icons.person_rounded,
-                      size: 44, color: FlowColors.emeraldDeep)
-                  : null,
-            ),
-            Positioned(
-              right: 0,
-              bottom: 0,
-              child: Material(
-                color: FlowColors.emerald,
-                shape: const CircleBorder(),
-                child: InkWell(
-                  customBorder: const CircleBorder(),
-                  onTap: _pickPhoto,
-                  child: const Padding(
-                    padding: EdgeInsets.all(8),
-                    child: Icon(Icons.camera_alt_rounded,
-                        color: Colors.white, size: 18),
+      form: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Stack(
+              children: [
+                CircleAvatar(
+                  radius: 46,
+                  backgroundColor: FlowColors.mintSoft,
+                  backgroundImage: photoBytes != null
+                      ? MemoryImage(photoBytes!)
+                      : null,
+                  child: photoBytes == null
+                      ? Icon(
+                          Icons.person_rounded,
+                          size: 44,
+                          color: FlowColors.emeraldDeep,
+                        )
+                      : null,
+                ),
+                Positioned(
+                  right: 0,
+                  bottom: 0,
+                  child: Material(
+                    color: FlowColors.emerald,
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: _pickPhoto,
+                      child: const Padding(
+                        padding: EdgeInsets.all(8),
+                        child: Icon(
+                          Icons.camera_alt_rounded,
+                          color: Colors.white,
+                          size: 18,
+                        ),
+                      ),
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ]),
-        ),
-        const SizedBox(height: 22),
-        TextField(
+          ),
+          const SizedBox(height: 22),
+          TextField(
             controller: name,
             textCapitalization: TextCapitalization.words,
             decoration: const InputDecoration(
-                labelText: 'Full name',
-                prefixIcon: Icon(Icons.person_outline_rounded))),
-        const SizedBox(height: 14),
-        TextField(
+              labelText: 'Full name',
+              prefixIcon: Icon(Icons.person_outline_rounded),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
             controller: email,
             keyboardType: TextInputType.emailAddress,
             decoration: const InputDecoration(
-                labelText: 'Email',
-                prefixIcon: Icon(Icons.mail_outline_rounded))),
-        const SizedBox(height: 14),
-        TextField(
-            controller: about,
-            decoration: const InputDecoration(
-                labelText: 'About',
-                prefixIcon: Icon(Icons.info_outline_rounded))),
-        const SizedBox(height: 14),
-        TextField(
-          controller: password,
-          obscureText: obscure,
-          decoration: InputDecoration(
-            labelText: 'Password',
-            prefixIcon: const Icon(Icons.lock_outline_rounded),
-            suffixIcon: IconButton(
-              icon: Icon(obscure
-                  ? Icons.visibility_outlined
-                  : Icons.visibility_off_outlined),
-              onPressed: () => setState(() => obscure = !obscure),
+              labelText: 'Email',
+              prefixIcon: Icon(Icons.mail_outline_rounded),
             ),
           ),
-        ),
-        const SizedBox(height: 14),
-        TextField(
-          controller: confirm,
-          obscureText: obscure,
-          onSubmitted: (_) => _signup(),
-          decoration: const InputDecoration(
-              labelText: 'Confirm password',
-              prefixIcon: Icon(Icons.lock_outline_rounded)),
-        ),
-        const SizedBox(height: 22),
-        FilledButton(
-          onPressed: busy ? null : _signup,
-          child: busy
-              ? const SizedBox(
-                  width: 22,
-                  height: 22,
-                  child: CircularProgressIndicator(
-                      strokeWidth: 2.4, color: Colors.white))
-              : const Text('Create account'),
-        ),
-        const SizedBox(height: 16),
-        Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text('Already have an account? '),
-          GestureDetector(
-            onTap: () => Get.off(() => LoginScreen()),
-            child: Text('Log in',
-                style: TextStyle(
-                    color: FlowColors.emeraldDeep,
-                    fontWeight: FontWeight.w700)),
+          const SizedBox(height: 14),
+          TextField(
+            controller: about,
+            decoration: const InputDecoration(
+              labelText: 'About',
+              prefixIcon: Icon(Icons.info_outline_rounded),
+            ),
           ),
-        ]),
-      ]),
+          const SizedBox(height: 14),
+          TextField(
+            controller: password,
+            obscureText: obscure,
+            decoration: InputDecoration(
+              labelText: 'Password',
+              prefixIcon: const Icon(Icons.lock_outline_rounded),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  obscure
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                ),
+                onPressed: () => setState(() => obscure = !obscure),
+              ),
+            ),
+          ),
+          const SizedBox(height: 14),
+          TextField(
+            controller: confirm,
+            obscureText: obscure,
+            onSubmitted: (_) => _signup(),
+            decoration: const InputDecoration(
+              labelText: 'Confirm password',
+              prefixIcon: Icon(Icons.lock_outline_rounded),
+            ),
+          ),
+          const SizedBox(height: 22),
+          FilledButton(
+            onPressed: busy ? null : _signup,
+            child: busy
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.4,
+                      color: Colors.white,
+                    ),
+                  )
+                : const Text('Create account'),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text('Already have an account? '),
+              GestureDetector(
+                onTap: () => Get.off(() => LoginScreen()),
+                child: Text(
+                  'Log in',
+                  style: TextStyle(
+                    color: FlowColors.emeraldDeep,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

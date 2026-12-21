@@ -423,8 +423,9 @@ class EmptyState extends StatelessWidget {
               subtitle,
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: Theme.of(context).colorScheme.onSurface
-                    .withValues(alpha: 0.6),
+                color: Theme.of(
+                  context,
+                ).colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
             if (actionLabel != null) ...[
@@ -757,4 +758,37 @@ class _WallpaperPatternPainter extends CustomPainter {
   @override
   bool shouldRepaint(_WallpaperPatternPainter old) =>
       old.index != index || old.dark != dark;
+}
+
+/// Shows [builder] once a deferred library has loaded; a small spinner
+/// meanwhile. Keeps heavy features (calls, emoji, video) out of the
+/// first-load bundle.
+class DeferredWidget extends StatelessWidget {
+  final Future<void> Function() load;
+  final Widget Function() builder;
+  const DeferredWidget({super.key, required this.load, required this.builder});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<void>(
+      future: load(),
+      builder: (context, snap) {
+        if (snap.connectionState == ConnectionState.done) {
+          if (snap.hasError) {
+            return const Center(
+              child: Text('Could not load. Please refresh the app.'),
+            );
+          }
+          return builder();
+        }
+        return const Center(
+          child: SizedBox(
+            width: 26,
+            height: 26,
+            child: CircularProgressIndicator(strokeWidth: 2.6),
+          ),
+        );
+      },
+    );
+  }
 }

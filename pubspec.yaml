@@ -75,8 +75,8 @@ flutter:
   uses-material-design: true
 
   # To add assets to your application, add an assets section, like this:
-  assets:
-    - assets/images/logo.png
+  # No bundled image assets: the app icon is drawn in code (CFlowIcon),
+  # which keeps ~1.3 MB of old logo PNG out of the first load.
     
 
   # An image asset can refer to one or more resolution-specific "variants", see
