@@ -150,9 +150,11 @@ class CallService {
     // LiveKit identity must be unique per participant: two users (or the
     // same user in two tabs) joining with the same display name kick each
     // other out of the room. Suffix the uid so identity is always unique.
-    final uniqueName = myUid.isEmpty
-        ? '$participantName (${DateTime.now().millisecondsSinceEpoch})'
-        : '$participantName ($myUid)';
+    // Unique per JOIN, not just per user: the same account signed in on
+    // laptop + mobile (or two tabs) must not kick itself out of the room
+    // with a duplicate-identity disconnect.
+    final uniqueName =
+        '$participantName ($myUid-${DateTime.now().millisecondsSinceEpoch})';
     if (AppConfig.livekitTokenEndpoint.isNotEmpty) {
       final idToken =
           await FirebaseAuth.instance.currentUser?.getIdToken() ?? '';

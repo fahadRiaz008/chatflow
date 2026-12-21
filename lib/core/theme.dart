@@ -382,8 +382,8 @@ class Wallpapers {
 
   /// Pattern drawn over the gradient (see ChatWallpaper in widgets.dart):
   /// 0 bubbles, 1 stars, 2 clouds, 3 hearts, 4 confetti, 5 leaves,
-  /// 6 dots, 7 stripes, 8 grid, 9 waves.
-  static const patterns = [0, 1, 2, 3, 4, 1, 5, 3, 6, 7, 8, 9];
+  /// 6 dots, 7 stripes, 8 grid, 9 waves, 10 chat doodles.
+  static const patterns = [10, 1, 2, 3, 4, 1, 5, 10, 6, 7, 8, 9];
 
   /// Wallpaper base always blends the selected colour theme with the
   /// wallpaper's own tint, so every wallpaper matches every theme

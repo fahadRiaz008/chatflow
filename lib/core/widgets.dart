@@ -725,6 +725,53 @@ class _WallpaperPatternPainter extends CustomPainter {
             );
             canvas.restore();
             break;
+          case 10: // chat doodles: bubbles, hearts, stars, notes
+            canvas.save();
+            canvas.translate(cx, cy);
+            canvas.rotate(_jitter(row, col, 0.35));
+            final kind = (row * 3 + col) % 5;
+            if (kind == 0) {
+              // speech bubble with tail + dots
+              final bubble = RRect.fromRectAndRadius(
+                Rect.fromCenter(center: Offset.zero, width: 30, height: 22),
+                const Radius.circular(8),
+              );
+              canvas.drawRRect(bubble, stroke);
+              final tail = Path()
+                ..moveTo(-6, 11)
+                ..lineTo(-10, 19)
+                ..lineTo(2, 11);
+              canvas.drawPath(tail, stroke);
+              for (var d = -1; d <= 1; d++) {
+                canvas.drawCircle(Offset(d * 7.0, 0), 2, fill);
+              }
+            } else if (kind == 1) {
+              _heart(canvas, Offset.zero, 12, fill);
+            } else if (kind == 2) {
+              _star(canvas, Offset.zero, 13, fill);
+            } else if (kind == 3) {
+              // music note
+              canvas.drawLine(const Offset(6, -12), const Offset(6, 8), stroke);
+              canvas.drawLine(
+                const Offset(6, -12),
+                const Offset(14, -8),
+                stroke,
+              );
+              canvas.drawCircle(const Offset(1, 10), 5, fill);
+            } else {
+              // camera
+              canvas.drawRRect(
+                RRect.fromRectAndRadius(
+                  Rect.fromCenter(center: Offset.zero, width: 28, height: 20),
+                  const Radius.circular(5),
+                ),
+                stroke,
+              );
+              canvas.drawCircle(Offset.zero, 6, stroke);
+              canvas.drawCircle(const Offset(9, -6), 1.8, fill);
+            }
+            canvas.restore();
+            break;
           default: // 6 golden dots
             canvas.drawCircle(c, alt ? 5 : 3.2, fill);
             canvas.drawCircle(c + const Offset(22, 18), 2, softFill);

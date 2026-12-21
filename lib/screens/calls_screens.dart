@@ -244,9 +244,13 @@ class _IncomingCallScreenState extends State<IncomingCallScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF1E1B4B), Color(0xFF4F46E5), Color(0xFF8B5CF6)],
+            colors: [
+              FlowThemes.current.navDark,
+              FlowThemes.current.primaryDeep,
+              FlowThemes.current.primary,
+            ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
@@ -335,7 +339,7 @@ class _IncomingCallScreenState extends State<IncomingCallScreen>
                               icon: call.isVideo
                                   ? Icons.videocam_rounded
                                   : Icons.call_rounded,
-                              color: const Color(0xFF8B5CF6),
+                              color: const Color(0xFF22C55E),
                               label: 'Accept',
                               onTap: () => _accept(call),
                             ),
@@ -406,6 +410,8 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
   bool _speakerOn = false;
   bool _ended = false;
   bool _reconnecting = false;
+  bool _remoteSeen = false;
+  bool _videoCover = true;
   Offset _pipOffset = const Offset(0, 0);
   Timer? _timer;
   Timer? _ringTimeout;
@@ -455,8 +461,8 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
     } else if (call.status == CallStatus.accepted) {
       _ringTimeout?.cancel();
       _timer ??= Timer.periodic(const Duration(seconds: 1), (_) {
-          if (mounted) setState(() => _elapsed++);
-        });
+        if (mounted) setState(() => _elapsed++);
+      });
       if (mounted) setState(() => _phase = 'Connected');
     }
     if (mounted) setState(() {});
@@ -481,17 +487,25 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
       _room = room;
       _listener = room.createListener();
       _listener!
-        ..on<ParticipantConnectedEvent>((_) => _refresh())
+        ..on<ParticipantConnectedEvent>((_) {
+          _remoteSeen = true;
+          _refresh();
+        })
         ..on<ParticipantDisconnectedEvent>((_) {
           _refresh();
           // 1-to-1: other side left the room (hung up / closed tab) ->
-          // end here too instead of running alone.
-          if (!_ended && !(_call?.isGroup ?? false) && _timer != null) {
+          // end here too instead of running alone. No timer condition:
+          // hangup must work even before the accepted status lands.
+          if (!_ended && !(_call?.isGroup ?? false) && _remoteSeen) {
             CallService.setStatus(widget.callId, 'ended');
             _finish('Call ended');
           }
         })
-        ..on<TrackSubscribedEvent>((_) => _refresh())
+        ..on<TrackSubscribedEvent>((_) {
+          _remoteSeen = true;
+          room.startAudio().catchError((_) {});
+          _refresh();
+        })
         ..on<TrackUnsubscribedEvent>((_) => _refresh())
         ..on<TrackMutedEvent>((_) => _refresh())
         ..on<TrackUnmutedEvent>((_) => _refresh())
@@ -508,11 +522,18 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
         });
       room.addListener(_refresh);
       await room.connect(conn.serverUrl, conn.token);
+      if (_ended) {
+        // Hung up while connecting: don't resurrect the call.
+        await room.disconnect();
+        return;
+      }
+      if (room.remoteParticipants.isNotEmpty) _remoteSeen = true;
       // Web autoplay policy: remote audio stays silent until startAudio()
       // is called from the (user-gesture-initiated) join flow.
       try {
         await room.startAudio();
       } catch (_) {}
+      if (_ended) return;
       await room.localParticipant?.setMicrophoneEnabled(true);
       if (call.isVideo) {
         await room.localParticipant?.setCameraEnabled(
@@ -545,16 +566,9 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
   }
 
   CameraCaptureOptions _cameraOptions() {
-    // Capture in the screen's orientation: portrait phone -> portrait
-    // video, laptop -> landscape. Default was always 16:9 landscape,
-    // which looked heavily zoomed/cropped on a portrait phone.
-    final size = View.of(context).physicalSize;
-    final portrait = size.height > size.width;
-    return CameraCaptureOptions(
-      params: portrait
-          ? const VideoParameters(dimensions: VideoDimensions(720, 1280))
-          : VideoParametersPresets.h720_169,
-    );
+    // Same 16:9 capture on every device: portrait capture from a phone
+    // looked zoomed/cropped on a laptop and vice versa.
+    return const CameraCaptureOptions(params: VideoParametersPresets.h720_169);
   }
 
   Future<void> _toggleCam() async {
@@ -597,6 +611,12 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
 
   Future<void> _hangUp() async {
     final status = _call?.status;
+    // Disconnect from the room FIRST: the other side gets
+    // ParticipantDisconnected immediately and ends too, even if the
+    // Firestore status write is slow or fails.
+    final room = _room;
+    _room = null;
+    room?.disconnect();
     if (widget.isCaller && status == CallStatus.ringing) {
       await CallService.setStatus(widget.callId, 'missed');
     } else {
@@ -653,7 +673,7 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
     final inCall = _timer != null;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF0F1020),
+      backgroundColor: FlowThemes.current.navDark,
       body: Stack(
         children: [
           Positioned.fill(
@@ -672,11 +692,12 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16),
                   child: Container(
-                    color: const Color(0xFF232442),
+                    color: FlowThemes.current.darkSurfaceHigh,
                     child: _videoTrackOf(local) != null && _camOn
                         ? VideoTrackRenderer(
                             _videoTrackOf(local)!,
-                            fit: VideoViewFit.contain,
+                            fit: VideoViewFit.cover,
+                            mirrorMode: VideoViewMirrorMode.mirror,
                           )
                         : const Center(
                             child: Icon(
@@ -775,8 +796,18 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(34),
+                      color: Colors.black.withValues(alpha: 0.32),
+                      borderRadius: BorderRadius.circular(38),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.22),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          blurRadius: 24,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -842,10 +873,11 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
   }
 
   Widget _waitingView(String title, String photo, bool video) {
+    final palette = FlowThemes.current;
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF1E1B4B), Color(0xFF0F1020)],
+          colors: [palette.navDark, palette.primaryDeep, palette.nav],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ),
@@ -871,7 +903,7 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                FlowAvatar(name: title, photo: photo, radius: 56),
+                _PulseAvatar(name: title, photo: photo),
                 const SizedBox(height: 18),
                 Text(
                   title,
@@ -894,9 +926,7 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
   Widget _tileGrid(List<RemoteParticipant> remotes) {
     final count = remotes.length;
     if (count == 1) {
-      // 1-to-1: remote fills the whole screen; contain-fit shows the
-      // full frame (laptop landscape on phone and vice versa) instead
-      // of cover-cropping it into a zoomed picture.
+      // 1-to-1: remote fills the whole screen like WhatsApp/FaceTime.
       return _tile(remotes.first);
     }
     final cols = count <= 1 ? 1 : (count <= 4 ? 2 : 3);
@@ -923,14 +953,20 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
       decoration: BoxDecoration(
         color: const Color(0xFF232442),
         border: p.isSpeaking
-            ? Border.all(color: const Color(0xFF8B5CF6), width: 3)
+            ? Border.all(color: FlowThemes.current.gradientEnd, width: 3)
             : null,
       ),
       child: Stack(
         fit: StackFit.expand,
         children: [
           if (track != null)
-            VideoTrackRenderer(track, fit: VideoViewFit.contain)
+            GestureDetector(
+              onDoubleTap: () => setState(() => _videoCover = !_videoCover),
+              child: VideoTrackRenderer(
+                track,
+                fit: _videoCover ? VideoViewFit.cover : VideoViewFit.contain,
+              ),
+            )
           else
             Center(child: FlowAvatar(name: name, radius: 40)),
           Positioned(
@@ -998,6 +1034,70 @@ class _CallRoomScreenState extends State<CallRoomScreen> {
           style: const TextStyle(color: Colors.white70, fontSize: 11.5),
         ),
       ],
+    );
+  }
+}
+
+/// Avatar with expanding pulse rings for waiting/incoming call screens.
+class _PulseAvatar extends StatefulWidget {
+  final String name;
+  final String photo;
+  const _PulseAvatar({required this.name, required this.photo});
+
+  @override
+  State<_PulseAvatar> createState() => _PulseAvatarState();
+}
+
+class _PulseAvatarState extends State<_PulseAvatar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1800),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = FlowThemes.current;
+    return AnimatedBuilder(
+      animation: _c,
+      builder: (_, child) {
+        return Stack(
+          alignment: Alignment.center,
+          children: [
+            for (var i = 0; i < 3; i++)
+              Container(
+                width: 128 + ((_c.value + i / 3) % 1) * 110,
+                height: 128 + ((_c.value + i / 3) % 1) * 110,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: palette.gradientEnd.withValues(
+                      alpha: 0.45 * (1 - ((_c.value + i / 3) % 1)),
+                    ),
+                    width: 2,
+                  ),
+                ),
+              ),
+            child!,
+          ],
+        );
+      },
+      child: Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          gradient: LinearGradient(
+            colors: [palette.primary, palette.gradientEnd],
+          ),
+        ),
+        child: FlowAvatar(name: widget.name, photo: widget.photo, radius: 58),
+      ),
     );
   }
 }
