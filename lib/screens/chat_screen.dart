@@ -1651,17 +1651,27 @@ class _ChatScreenState extends State<ChatScreen> {
                     left: mine ? 40 : 0,
                     right: mine ? 0 : 40,
                   ),
-                  padding: const EdgeInsets.fromLTRB(10, 7, 10, 6),
+                  padding: const EdgeInsets.fromLTRB(13, 9, 13, 7),
                   decoration: BoxDecoration(
-                    color: mine ? mineColor : bubbleColor,
+                    color: mine ? null : bubbleColor,
+                    gradient: mine
+                        ? LinearGradient(
+                            colors: [
+                              FlowThemes.current.primary,
+                              FlowThemes.current.gradientEnd,
+                            ],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          )
+                        : null,
                     borderRadius: BorderRadius.only(
-                      topLeft: Radius.circular(!mine && !firstInGroup ? 8 : 14),
-                      topRight: Radius.circular(mine && !firstInGroup ? 8 : 14),
+                      topLeft: Radius.circular(!mine && !firstInGroup ? 8 : 22),
+                      topRight: Radius.circular(mine && !firstInGroup ? 8 : 22),
                       bottomLeft: Radius.circular(
-                        mine || !lastInGroup ? 14 : 4,
+                        mine || !lastInGroup ? 22 : 6,
                       ),
                       bottomRight: Radius.circular(
-                        !mine || !lastInGroup ? 14 : 4,
+                        !mine || !lastInGroup ? 22 : 6,
                       ),
                     ),
                     border: highlighted
@@ -1690,7 +1700,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         children: [
                           DefaultTextStyle.merge(
                             style: TextStyle(
-                              color: Theme.of(context).colorScheme.onSurface,
+                              color: mine
+                                  ? Colors.white
+                                  : Theme.of(context).colorScheme.onSurface,
                             ),
                             child: content,
                           ),
@@ -1724,9 +1736,11 @@ class _ChatScreenState extends State<ChatScreen> {
                                   msg.time == null
                                       ? ''
                                       : FlowUtils.timeOfDay(msg.time!),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: FlowColors.muted,
+                                    color: mine
+                                        ? Colors.white.withValues(alpha: 0.85)
+                                        : FlowColors.muted,
                                   ),
                                 ),
                                 if (tick != null) ...[
